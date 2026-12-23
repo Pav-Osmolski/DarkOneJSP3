@@ -1,6 +1,8 @@
 "use strict";
 
 // Version history (newest first):
+// v0.4.0 carries window commands and diagnostics page selections.
+//
 // v0.3.0 adds the root-owned controller diagnostics command.
 //
 // v0.2.1 extends selected InfoStack page actions through Theme (106) and moves
@@ -22,7 +24,16 @@ var DarkOneViewBridge = (function () {
         layoutToggle: 'layout-toggle',
         visualiserToggle: 'visualiser-toggle',
         infoStackMenu: 'infostack-menu',
-        diagnostics: 'diagnostics'
+        diagnostics: 'diagnostics',
+        health: 'diagnostics-health',
+        panels: 'diagnostics-panels',
+        performance: 'diagnostics-performance',
+        bridges: 'diagnostics-bridges',
+        resetStats: 'diagnostics-reset',
+        fullscreen: 'window-fullscreen',
+        maximise: 'window-maximise',
+        restore: 'window-restore',
+        minimise: 'window-minimise'
     });
 
     function normaliseInfoStackActionId(value) {
@@ -83,7 +94,9 @@ var DarkOneViewBridge = (function () {
 
     function normaliseCommand(value) {
         value = String(value || '').toLowerCase();
-        if (value === commands.layoutToggle || value === commands.visualiserToggle || value === commands.infoStackMenu || value === commands.diagnostics) return value;
+        for (var key in commands) {
+            if (Object.prototype.hasOwnProperty.call(commands, key) && commands[key] === value) return value;
+        }
         var infoStackAction = infoStackActionCommand(infoStackActionFromCommand(value));
         if (infoStackAction) return infoStackAction;
         var startupAction = parseStartupActionCommand(value);

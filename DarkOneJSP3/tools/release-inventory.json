@@ -46,6 +46,8 @@
   "DarkOneJSP3/jsplitter/04_art_spectrum.js",
   "DarkOneJSP3/jsplitter/05_bottom_controls.js",
   "DarkOneJSP3/jsplitter/06_display_waveform.js",
+  "DarkOneJSP3/jsplitter/diagnostics.js",
+  "DarkOneJSP3/jsplitter/diagnostics_dialog.js",
   "DarkOneJSP3/jsplitter/info_stack_bridges.js",
   "DarkOneJSP3/jsplitter/info_stack_colours.js",
   "DarkOneJSP3/jsplitter/loaders/JSplitter 01 - Root.txt",

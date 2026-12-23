@@ -3,6 +3,7 @@ include(fb.ProfilePath + 'DarkOneJSP3\\jsplitter\\shared.js');
 include(fb.ProfilePath + 'DarkOneJSP3\\shared\\queue_bridge.js');
 
 var DARKONEJSP3_RESET_ROLE = "root";
+include(fb.ProfilePath + 'DarkOneJSP3\\jsplitter\\diagnostics.js');
 
 // Replaces Panel Stack Splitter 01.
 // The old root reserved a width-scaled bottom strip. Unlike the original PSS,
@@ -10,6 +11,8 @@ var DARKONEJSP3_RESET_ROLE = "root";
 // invisible overlay intercepting mouse input.
 //
 // Version history (newest first):
+// v0.9.0 adds paint-aware reveal and root-owned window controls.
+//
 // v0.8.0 adds controller diagnostics and runtime cleanup.
 //
 // v0.7.41 paints the saved bottom-area appearance behind startup reveal.
@@ -49,6 +52,9 @@ var STARTUP_OFF = STARTUP_PROTOCOL.transitions.off;
 var STARTUP_STAGED_REVEAL = STARTUP_PROTOCOL.transitions.stagedReveal;
 var STARTUP_STAGE_GAP_MS = 125;
 var STARTUP_PREPAINT_DELAY_MS = 150;
+var startupAwaitingPaint = false;
+var startupStartedAt = null;
+var startupRevealStarted = 0;
 var STARTUP_CONTROLLERS = STARTUP_PROTOCOL.controllers;
 
 var ww = 0;
@@ -126,6 +132,8 @@ var queueBridgeLastCommandId = '';
 var queueBridgeMutationInProgress = false;
 var queueBridgeCommandRemoveFailureLogged = false;
 var QUEUE_BRIDGE_COMMAND_POLL_MS = 50;
+var queueQuietTicks = 0;
+var queueBridgeClosed = false;
 var QUEUE_BRIDGE_STATE_RETRY_MS = 50;
 var QUEUE_BRIDGE_STATE_RETRY_LIMIT = 3;
 var queueBridgeSourceIdTfo = fb.TitleFormat('%path%|%subsong%');
@@ -464,8 +472,12 @@ function acknowledgeQueueBridgeCommandFile() {
 
 function pollQueueBridgeCommand() {
     queueBridgeCommandTimer = 0;
+    if (queueBridgeClosed) return;
+    var rt = typeof darkOneControllerRuntime !== 'undefined' && darkOneControllerRuntime;
+    var started = rt && rt.mark();
     try {
         if (utils.IsFile(QUEUE_BRIDGE_COMMAND_FILE)) {
+            queueQuietTicks = 0;
             var raw = String(utils.ReadTextFile(QUEUE_BRIDGE_COMMAND_FILE, 65001) || '');
             var command = QUEUE_BRIDGE_PROTOCOL.parseCommand(raw);
             if (command) {
@@ -481,11 +493,15 @@ function pollQueueBridgeCommand() {
             // Retire processed, stale, empty and malformed command files once.
             // A corrupt payload must not be parsed on every idle poll.
             acknowledgeQueueBridgeCommandFile();
-        }
+        } else if (queueQuietTicks < 20) queueQuietTicks++;
     } catch (e) {
         console.log('[DarkOneJSP3] Queue command bridge failed: ' + e.message);
     }
-    queueBridgeCommandTimer = setTimeout(pollQueueBridgeCommand, QUEUE_BRIDGE_COMMAND_POLL_MS);
+    if (rt) rt.finish('queuePoll', started);
+    if (queueBridgeClosed) return;
+    var quiet = queueQuietTicks >= 20 && rt && rt.background();
+    if (quiet) rt.count('queueBackoffs');
+    queueBridgeCommandTimer = setTimeout(pollQueueBridgeCommand, quiet ? 200 : QUEUE_BRIDGE_COMMAND_POLL_MS);
 }
 
 function initialiseQueueCommandBridge() {
@@ -543,6 +559,7 @@ function clearStartupTimer(timer) {
 }
 
 function clearStartupTimers() {
+    startupAwaitingPaint = false;
     minimumDelayTimer = clearStartupTimer(minimumDelayTimer);
     safetyTimer = clearStartupTimer(safetyTimer);
     stageTimer = clearStartupTimer(stageTimer);
@@ -551,7 +568,14 @@ function clearStartupTimers() {
 function rootPanel(title) {
     // Avoid missing-panel diagnostics during the earliest script-evaluation
     // phase. Normal layout uses DOJSP3.panel() and still reports real mistakes.
-    try { return window.GetPanel(title); } catch (e) { return null; }
+    // Share the same native wrapper with layout so its visibility cache stays valid.
+    var cache = DOJSP3._panels;
+    if (cache && cache[title]) return cache[title];
+    try {
+        var child = window.GetPanel(title);
+        if (child && cache) cache[title] = child;
+        return child;
+    } catch (e) { return null; }
 }
 
 function setRootVisibility(mainVisible, controlsVisible) {
@@ -560,8 +584,8 @@ function setRootVisibility(mainVisible, controlsVisible) {
 
     var main = rootPanel(DOJSP3.titles.main);
     var controls = rootPanel(DOJSP3.titles.controls);
-    if (main) main.Show(rootMainVisible);
-    if (controls) controls.Show(rootControlsVisible);
+    if (main) DOJSP3.show(main, rootMainVisible);
+    if (controls) DOJSP3.show(controls, rootControlsVisible);
 }
 
 function hideRootChildrenImmediately() {
@@ -597,33 +621,46 @@ function revealStartupTheme() {
     // commit may have published the canonical appearance during startup.
     startupBottomAreaState = readStartupBottomAreaState();
     clearStartupTimers();
+    if (startupStartedAt !== null && typeof darkOneControllerRuntime !== 'undefined' && darkOneControllerRuntime) {
+        darkOneControllerRuntime.finish(startupPreview ? 'previewGate' : 'startupGate', startupStartedAt);
+    }
     startupComplete = true;
     startupPreview = false;
     stagedRevealPending = startupTransition() === STARTUP_STAGED_REVEAL;
 
-    // Keep both native child windows hidden while the root replaces its black
-    // curtain with the saved bottom-area backing frame. The tested 150 ms
-    // settle period lets queued native sizing/painting complete before
-    // DOJSP3.DisplayStack becomes visible, avoiding its black first frame.
+    // Keep the deadline for hidden windows and delayed paints.
     setRootVisibility(false, false);
+    startupAwaitingPaint = allStartupControllersReady();
+    startupRevealStarted = Date.now();
+    stageTimer = setTimeout(showStartupChildren, STARTUP_PREPAINT_DELAY_MS);
     window.Repaint();
+}
 
-    stageTimer = setTimeout(function () {
-        stageTimer = 0;
-        if (stagedRevealPending) {
-            setRootVisibility(true, false);
-            window.Repaint();
-            stageTimer = setTimeout(function () {
-                stageTimer = 0;
-                stagedRevealPending = false;
-                setRootVisibility(true, true);
-                window.Repaint();
-            }, STARTUP_STAGE_GAP_MS);
-        } else {
+function startupBackingPainted() {
+    if (!startupAwaitingPaint || !stageTimer || ww <= 0 || wh <= 0) return;
+    startupAwaitingPaint = false;
+    // Never extend the fallback deadline or show native children inside on_paint.
+    if (Date.now() - startupRevealStarted >= STARTUP_PREPAINT_DELAY_MS - 50) return;
+    clearTimeout(stageTimer);
+    stageTimer = setTimeout(showStartupChildren, 50);
+}
+
+function showStartupChildren() {
+    startupAwaitingPaint = false;
+    stageTimer = 0;
+    if (stagedRevealPending) {
+        setRootVisibility(true, false);
+        window.Repaint();
+        stageTimer = setTimeout(function () {
+            stageTimer = 0;
+            stagedRevealPending = false;
             setRootVisibility(true, true);
             window.Repaint();
-        }
-    }, STARTUP_PREPAINT_DELAY_MS);
+        }, STARTUP_STAGE_GAP_MS);
+    } else {
+        setRootVisibility(true, true);
+        window.Repaint();
+    }
 }
 
 function tryFinishStartup(force) {
@@ -633,6 +670,7 @@ function tryFinishStartup(force) {
     if (force && !startupPreview) {
         var missing = missingStartupControllers();
         if (missing.length) {
+            if (typeof darkOneControllerRuntime !== 'undefined' && darkOneControllerRuntime) darkOneControllerRuntime.count('startupTimeouts');
             console.log('[DarkOneJSP3] Startup layout-readiness timeout expired; revealing with controllers still pending: ' + missing.join(', '));
         }
     }
@@ -641,6 +679,7 @@ function tryFinishStartup(force) {
 
 function beginStartupGate(preview) {
     clearStartupTimers();
+    if (typeof darkOneControllerRuntime !== 'undefined' && darkOneControllerRuntime) startupStartedAt = darkOneControllerRuntime.mark();
     startupPreview = Boolean(preview);
     startupComplete = false;
     stagedRevealPending = false;
@@ -752,6 +791,24 @@ function startupControlState() {
     );
 }
 
+function handleWindowCommand(command) {
+    var actions = DarkOneViewBridge.commands;
+    if (command !== actions.fullscreen && command !== actions.maximise &&
+            command !== actions.minimise && command !== actions.restore) return false;
+    try {
+        var frame = fb.Window;
+        if (command === actions.fullscreen) frame.Fullscreen = !frame.Fullscreen;
+        else if (command === actions.minimise) frame.Minimize();
+        else if (command === actions.restore && frame.Fullscreen) frame.Fullscreen = false;
+        else if (command === actions.restore) frame.Restore();
+        else {
+            if (frame.Fullscreen) frame.Fullscreen = false;
+            frame.Maximize();
+        }
+    } catch (e) { fb.ShowPopupMessage(String(e.message || e), 'DarkOneJSP3'); }
+    return true;
+}
+
 function writeStartupControlState(state) {
     state = state || startupControlState();
     if (DarkOneViewBridge.writeStartupState(state)) {
@@ -840,7 +897,10 @@ function on_paint(gr) {
     // Match the saved bottom appearance while its native children are hidden.
     var curtainActive = !startupComplete || startupPreview;
     gr.FillSolidRect(0, 0, ww, wh, curtainActive ? 0xff000000 : DOJSP3.colours.bar);
-    if (!curtainActive) paintStartupBottomArea(gr);
+    if (!curtainActive) {
+        paintStartupBottomArea(gr);
+        if (typeof startupAwaitingPaint !== 'undefined' && startupAwaitingPaint) startupBackingPainted();
+    }
 }
 
 function on_notify_data(name, data) {
@@ -855,8 +915,14 @@ function on_notify_data(name, data) {
     }
     if (name === DarkOneViewBridge.notification) {
         var viewCommand = DarkOneViewBridge.parseNotification(data);
-        if (viewCommand === DarkOneViewBridge.commands.diagnostics) {
-            if (typeof darkOneControllerRuntime !== 'undefined' && darkOneControllerRuntime) darkOneControllerRuntime.showReport();
+        if (handleWindowCommand(viewCommand)) return;
+        if (viewCommand && /^diagnostics(?:-|$)/.test(viewCommand)) {
+            if (typeof darkOneControllerRuntime !== 'undefined' && darkOneControllerRuntime) {
+                if (viewCommand === DarkOneViewBridge.commands.resetStats) {
+                    darkOneControllerRuntime.resetStats();
+                    fb.ShowPopupMessage('Controller statistics reset.', 'DarkOneJSP3');
+                } else darkOneControllerRuntime.showReport(viewCommand);
+            }
             return;
         }
         if (handleStartupViewCommand(viewCommand)) return;
@@ -896,6 +962,9 @@ function on_playlist_items_reordered(playlistIndex) {
 }
 
 function on_script_unload() {
+    queueBridgeClosed = true;
+    if (queueBridgeStateRetryTimer) clearTimeout(queueBridgeStateRetryTimer);
+    queueBridgeStateRetryTimer = 0;
     clearStartupTimers();
     if (queueBridgeRefreshTimer) {
         clearTimeout(queueBridgeRefreshTimer);

@@ -2,7 +2,7 @@
 ![foobar2000](https://img.shields.io/badge/foobar2000-v2.x-1f6feb?style=flat-square)
 ![Architecture](https://img.shields.io/badge/Architecture-64--bit-555555?style=flat-square)
 ![JScript Panel 3](https://img.shields.io/badge/JScript%20Panel%203-3.8.5-8a2be2?style=flat-square)
-![JSplitter](https://img.shields.io/badge/JSplitter-4.4.0-7b68ee?style=flat-square)
+![JSplitter](https://img.shields.io/badge/JSplitter-4.4.8-7b68ee?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078d4?style=flat-square)
 ![Last Commit](https://img.shields.io/github/last-commit/Pav-Osmolski/DarkOneJSP3?style=flat-square)
 
@@ -10,11 +10,11 @@
 
 <p align="center">
   A modern x64 continuation of the DarkOne foobar2000 theme, rebuilt for
-  Columns UI, JSplitter 4.x and JScript Panel 3.
+  Columns UI, JSplitter and JScript Panel 3.
 </p>
 
 <p align="center">
-  <strong>Current release:</strong> v1.3.0
+  <strong>Current release:</strong> v1.4.0
 </p>
 
 > [!IMPORTANT]
@@ -37,7 +37,7 @@
 DarkOneJSP3 brings the visual identity and workflow of the classic DarkOne
 family to current 64-bit foobar2000 installations. It replaces the legacy
 Panel Stack Splitter architecture with a modern scripted layout built around
-Columns UI, JSplitter 4.x and JScript Panel 3.
+Columns UI, JSplitter and JScript Panel 3.
 
 The project expands DarkOne with deeper configuration, improved metadata and
 playlist handling, optional startup effects, consolidated album information
@@ -46,6 +46,7 @@ workflow of the original theme.
 
 ### Highlights
 
+* Native fullscreen and window controls, installation checks and controller diagnostics.
 * Modern six-controller JSplitter layout with persistent panel settings.
 * JScript Panel 3 control, display, queue and information panels.
 * Direct2D-accelerated rendering for a smoother, more responsive interface.
@@ -117,7 +118,7 @@ for standalone installation, compatibility guarantees and integration details.
 * [foobar2000 v2 x64](https://www.foobar2000.org/windows)
 * [Columns UI](https://www.foobar2000.org/components/view/foo_ui_columns)
 * [JScript Panel 3.8.5](https://hydrogenaudio.org/index.php/topic,110516.msg1067716.html#msg1067716)
-* [JSplitter 4.4.0 or later](https://github.com/dima-lur/jsplitter/releases)
+* [JSplitter 4.4.8 or later](https://github.com/dima-lur/jsplitter/releases)
 * [Enhanced Spectrum Analyser v1.9.2.0](https://hydrogenaudio.org/index.php/topic,116014.msg1026710.html#msg1026710) | [Enhanced build patcher](https://github.com/Pav-Osmolski/foo_enhanced_spectrum_analyzer/releases/)
 * [Waveform Minibar (mod) 1.2.69-patched](https://github.com/Pav-Osmolski/foo_wave_minibar_mod-patched/releases)
 

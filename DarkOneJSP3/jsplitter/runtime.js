@@ -12,7 +12,20 @@ function darkOneUpdateRect(x, y, width, height, panelWidth, panelHeight) {
 
 function createDarkOneControllerRuntime(host, services) {
     var channel = null, closed = false, stats = {}, reports = null, requestId = '';
-    var sent = 0, received = 0, fallbacks = 0;
+    var sent = 0, received = 0, fallbacks = 0, counts = {};
+    var reset = 'DarkOneJSP3.Diagnostics.Reset.v1';
+    function count(key) { counts[key] = (counts[key] || 0) + 1; }
+    function clearStats() {
+        stats = {}; counts = {};
+        sent = received = fallbacks = 0;
+    }
+    function hidden() {
+        return host.IsVisible === false;
+    }
+    function background() {
+        try { return hidden() || services.minimized(); }
+        catch (e) { return false; }
+    }
     var query = 'DarkOneJSP3.Diagnostics.Query.v1';
     var response = 'DarkOneJSP3.Diagnostics.Response.v1';
     var degraded = 'DarkOneJSP3.ControllerState.Fallback.v1';
@@ -30,10 +43,18 @@ function createDarkOneControllerRuntime(host, services) {
         return name === widthMessage && typeof data === 'string' && data.length < 32 &&
             isFinite(Number(data)) && Number(data) > 0;
     }
+    function formatValue(key, value) {
+        return typeof value === 'bigint' ? String(value) : value;
+    }
     function snapshot() {
         var result = { panel: String(host.Name || host.ID || 'JSplitter'),
             transport: channel ? 'BroadcastChannel' : 'NotifyOthers fallback',
             messages: {sent: sent, received: received, fallbacks: fallbacks}, timingsMs: {} };
+        result.counters = Object.assign({}, counts);
+        try { result.visible = host.IsVisible; } catch (e) {}
+        try { result.container = host.HostWindowTitle || ''; } catch (e) {}
+        try { result.source = host.ScriptInfo.Path ? 'file' : 'inline'; } catch (e) {}
+        try { if (services.details) result.details = services.details(); } catch (e) {}
         Object.keys(stats).forEach(function (key) {
             var value = stats[key];
             result.timingsMs[key] = {count:value.count, last:value.last, maximum:value.maximum,
@@ -50,29 +71,36 @@ function createDarkOneControllerRuntime(host, services) {
     }
     var started = now();
     try {
-        if (services.Channel) {
-            channel = new services.Channel('DarkOneJSP3.ControllerState.v1');
-            channel.onmessage = function (event) {
-                var value = event && event.data;
-                if (closed || !handler || !value || value.version !== 1 ||
-                        typeof value.sender !== 'string' || value.sender.length > 200 ||
-                        !valid(value.name, value.data) || !isFinite(value.sequence) || value.sequence < 1) return;
-                if ((lastSequence[value.sender] || 0) >= value.sequence) return;
-                if (Object.keys(lastSequence).length > 32) lastSequence = {};
-                lastSequence[value.sender] = value.sequence;
-                received++;
-                handler(value.name, value.data);
-            };
-            channel.onmessageerror = function () {
-                // Switch all live controllers together and ask the width owner to resync.
-                if (closed) return;
-                fallbacks++;
-                stopChannel();
-                host.NotifyOthers(degraded, true);
-            };
-        }
+        channel = new services.Channel('DarkOneJSP3.ControllerState.v1');
+        channel.onmessage = function (event) {
+            var value = event && event.data;
+            if (closed || !handler || !value || value.version !== 1 ||
+                    typeof value.sender !== 'string' || value.sender.length > 200 ||
+                    !valid(value.name, value.data) || !isFinite(value.sequence) || value.sequence < 1) return;
+            if ((lastSequence[value.sender] || 0) >= value.sequence) return;
+            if (Object.keys(lastSequence).length > 32) lastSequence = {};
+            lastSequence[value.sender] = value.sequence;
+            received++;
+            handler(value.name, value.data);
+        };
+        channel.onmessageerror = function () {
+            // Switch all live controllers together and ask the width owner to resync.
+            if (closed) return;
+            fallbacks++;
+            stopChannel();
+            host.NotifyOthers(degraded, true);
+        };
     } catch (e) { channel = null; }
     return {
+        count: count,
+        hidden: hidden,
+        background: background,
+        mark: function () { return now(); },
+        finish: record,
+        resetStats: function () {
+            clearStats();
+            host.NotifyOthers(reset, true);
+        },
         send: function (name, data) {
             if (closed) return false;
             if (channel && valid(name, data)) {
@@ -98,12 +126,13 @@ function createDarkOneControllerRuntime(host, services) {
             record('scriptSetup', started);
             handler = function (name, data) {
                 if (closed) return;
+                if (name === reset && data === true) { clearStats(); return; }
                 if (name === degraded && data === true) {
                     stopChannel();
                     return callback('DarkOneJSP3.InfoStack.MainAreaWidth.Query', true);
                 }
                 if (name === query && typeof data === 'string' && data.length < 200) {
-                    host.NotifyOthers(response, JSON.stringify({id:data,report:snapshot()})); return;
+                    host.NotifyOthers(response, JSON.stringify({id:data,report:snapshot()}, formatValue)); return;
                 }
                 if (name === response) {
                     if (reports && typeof data === 'string' && data.length < 65536) {
@@ -115,21 +144,26 @@ function createDarkOneControllerRuntime(host, services) {
                     return;
                 }
                 var start = now();
+                if (background()) count('backgroundNotifications');
                 try { return callback(name, data); }
                 finally { record(name === 'DarkOneJSP3.Theme.Apply' ? 'themeNotification' : 'notification', start); }
             };
             return handler;
         },
         snapshot: snapshot,
-        showReport: function () {
+        showReport: function (section) {
             if (closed) return;
             reports = [snapshot()]; requestId = identity + ':' + now();
             try { host.NotifyOthers(query, requestId); } catch (e) {}
-            var output = {package:'DarkOneJSP3 v1.3.0',scope:'JSplitter controllers only; session callback timings, not total application latency',panels:reports};
+            var output = {package:'DarkOneJSP3 v1.4.0',scope:'JSplitter controllers only; session callback timings, not total application latency',panels:reports};
             try { output.system = services.systemInfo(); } catch (e) { output.system = 'Unavailable'; }
             try { output.highResolutionTimers = services.highResolutionTimers(); } catch (e) { output.highResolutionTimers = 'Unavailable'; }
             reports = null;
-            services.show(JSON.stringify(output, null, 2));
+            if (services.health) {
+                try { output.health = services.health(); }
+                catch (e) { output.health = ['Check failed: ' + e.message]; }
+            }
+            services.show(JSON.stringify(output, formatValue, 2), section);
         },
         close: function () {
             closed = true; handler = null; reports = null;

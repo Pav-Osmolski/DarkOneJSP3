@@ -4,6 +4,23 @@
 // Each JSplitter has its own JavaScript context, so this file is included by
 // each host independently.
 
+// Check once per controller, before loading scripts that require the current API.
+(function (version) {
+    var minimum = [4, 4, 8];
+    var parts = /^v?(\d+)\.(\d+)\.(\d+)(?=$|[-+.])/i.exec(version);
+    if (parts) {
+        for (var i = 0; i < minimum.length; i++) {
+            var current = Number(parts[i + 1]);
+            if (current > minimum[i]) return;
+            if (current < minimum[i]) break;
+        }
+        // A prerelease of the minimum version precedes its stable release.
+        if (i === minimum.length && version.charAt(parts[0].length) !== '-') return;
+    }
+    throw new Error('DarkOneJSP3 requires JSplitter ' + minimum.join('.') + ' or later. Detected ' +
+        version + '. Update JSplitter and restart foobar2000.');
+})(String(utils.Version).trim());
+
 include(fb.ProfilePath + 'DarkOneJSP3\\shared\\colour_utils.js');
 include(fb.ProfilePath + 'DarkOneJSP3\\shared\\jsplitter_protocols.js');
 include(fb.ProfilePath + 'DarkOneJSP3\\shared\\view_bridge.js');
@@ -35,6 +52,21 @@ function darkOneVerticalGradientRuns(height, topColour, bottomColour) {
     darkOneGradientRunCacheKey = key;
     darkOneGradientRunCache = runs;
     return runs;
+}
+
+// One cache per controller. Never retain a removed panel via this map.
+var darkOneBounds = new WeakMap();
+function controllerCount(key) {
+    if (darkOneControllerRuntime) darkOneControllerRuntime.count(key);
+}
+
+function darkOneBoundsFor(panel) {
+    var state = darkOneBounds.get(panel);
+    if (!state) {
+        state = {};
+        darkOneBounds.set(panel, state);
+    }
+    return state;
 }
 
 var DOJSP3 = Object.freeze({
@@ -126,11 +158,27 @@ var DOJSP3 = Object.freeze({
         y = Math.round(y);
         width = Math.max(1, Math.round(width));
         height = Math.max(1, Math.round(height));
-        panel.Move(x, y, width, height, false);
+        var last = darkOneBoundsFor(panel);
+        if (last.x === x && last.y === y && last.w === width && last.h === height) {
+            controllerCount('movesSkipped');
+            return;
+        }
+        if (panel.Move(x, y, width, height, false) === false) return;
+        last.x = x; last.y = y; last.w = width; last.h = height;
+        controllerCount('moves');
     },
 
     show: function (panel, visible) {
-        if (panel) panel.Show(Boolean(visible));
+        if (!panel) return;
+        var last = darkOneBoundsFor(panel);
+        visible = Boolean(visible);
+        if (last.visible === visible) {
+            controllerCount('showsSkipped');
+            return;
+        }
+        if (panel.Show(visible) === false) return;
+        last.visible = visible;
+        controllerCount('shows');
     },
 
     _panels: Object.create(null),
@@ -180,16 +228,53 @@ function darkOneJsp3HandleReset(name, data) {
 
 // New APIs stay inside the JSplitter host, never the JSP3 sample runtime.
 include(fb.ProfilePath + 'DarkOneJSP3\\jsplitter\\runtime.js');
+function on_visibility_changed(visible) {
+    if (!darkOneControllerRuntime) return;
+    controllerCount(visible ? 'reveals' : 'hides');
+    if (visible && typeof deferredInfoWidth !== 'undefined' && deferredInfoWidth) refreshInfoWidth();
+    if (visible && darkOnePendingRepaint) {
+        darkOnePendingRepaint = false;
+        darkOneRepaint();
+    }
+}
+
+var darkOnePendingRepaint = false;
+function darkOneRepaint() {
+    if (darkOneControllerRuntime && darkOneControllerRuntime.hidden()) {
+        darkOnePendingRepaint = true;
+        controllerCount('repaintsDeferred');
+        return;
+    }
+    darkOnePendingRepaint = false;
+    controllerCount('repaints');
+    window.Repaint();
+}
+
+function darkOnePanelDetails() {
+    var result = {role:DARKONEJSP3_RESET_ROLE, missing:Object.keys(DOJSP3._missing)};
+    if (typeof themeManagerPanel !== 'undefined') result.themeManager = !!themeManagerPanel;
+    if (typeof queueBridgePublishedGeneration !== 'undefined') {
+        result.queuePublished = queueBridgePublishedGeneration;
+        result.queuePending = !!queueBridgeStateRetryTimer;
+        result.queueError = queueBridgeFailureLogged || queueBridgeCommandRemoveFailureLogged;
+    }
+    if (typeof runtimeBridgePollTick !== 'undefined') {
+        result.bottomPoll = !!runtimeBridgePollTimer || runtimeBridgePolling;
+        result.themePending = !!(bottomAreaPendingCommitId || pendingThemeRelay || pendingThemeCommandId);
+    }
+    return result;
+}
+
 var darkOneControllerRuntime = typeof createDarkOneControllerRuntime === 'function'
     ? createDarkOneControllerRuntime(window, {
-        Channel: typeof BroadcastChannel === 'function' ? BroadcastChannel : null,
-        now: function () {
-            try { if (typeof performance !== 'undefined') return performance.now(); } catch (e) {}
-            return Date.now();
-        },
+        Channel: BroadcastChannel,
+        now: function () { return performance.now(); },
+        minimized: function () { return fb.Window.IsMinimized; },
+        details: darkOnePanelDetails,
+        health: function () { return darkOneInstallationChecks(); },
         systemInfo: function () { return utils.SystemInfo || 'Unavailable'; },
         highResolutionTimers: function () {
-            return typeof utils.HighResolutionTimersEnabled === 'boolean' ? utils.HighResolutionTimersEnabled : 'Unavailable';
+            return utils.HighResolutionTimersEnabled;
         },
-        show: function (text) { console.log(text); fb.ShowPopupMessage(text, 'DarkOneJSP3 controller diagnostics'); }
+        show: function (text, section) { darkOneOpenDiagnostics(text, section); }
     }) : null;

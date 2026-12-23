@@ -1,5 +1,19 @@
 # DarkOneJSP3 Changelog
 
+## v1.4.0 - Layout, diagnostics and window controls
+
+- Require JSplitter 4.4.8 or later. JScript Panel 3.8.5 and the layout are unchanged.
+- Size the selected InfoStack page before showing it. Avoid unchanged moves,
+  visibility calls and width broadcasts. Use the painted tab boundaries for
+  clicks and redraw only affected tabs on hover.
+- Defer repaints while controllers are hidden. Slow idle recovery
+  checks and background queue polling while keeping theme coordination fast.
+- Allow an earlier reveal after startup readiness and background painting,
+  with the previous timing as a fallback.
+- Add TOOLS > Window for fullscreen, maximise, restore and minimise.
+- Expand TOOLS > Diagnostics with installation checks, panel and bridge
+  status, timing counters, a reset action and a native dialog.
+
 ## v1.3.0 - JSplitter controller improvements
 
 - Fixed strict-mode controller loading when no previous unload callback exists

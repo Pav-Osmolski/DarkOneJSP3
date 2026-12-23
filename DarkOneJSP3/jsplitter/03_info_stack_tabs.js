@@ -2,12 +2,16 @@
 include(fb.ProfilePath + 'DarkOneJSP3\\jsplitter\\shared.js');
 
 var DARKONEJSP3_RESET_ROLE = "info-stack";
+var requestControllerPaint = typeof darkOneRepaint === 'function'
+    ? darkOneRepaint : function () { window.Repaint(); };
 
 // Replaces Panel Stack Splitter 03.
 // The six original pages remain required. v1.2 adds an optional seventh child
 // for Theme Manager without changing or regenerating the exported FCL.
 //
 // Version history (newest first):
+// v0.9.0 lays out the active page and shares tab bounds with hit testing.
+//
 // v0.8.0 restricts painting to dirty regions and instruments controller callbacks.
 //
 // v0.7.5 applies theme-owned InfoStack appearance in place so an appearance
@@ -302,7 +306,7 @@ function resolveThemeManagerPanel(force) {
     }
     if (ww > 0 && wh > 0) layoutInfoStack();
     rebuildInfoStackRenderModel();
-    window.Repaint();
+    requestControllerPaint();
     publishInfoStackMenuState();
     return true;
 }
@@ -523,15 +527,27 @@ function panelAt(index) {
 
 function applyVisibility() {
     ensureActiveTab();
+    // Give a newly selected child its final bounds before its first visible frame.
+    if (ww > 0 && wh > 0) DOJSP3.move(panelAt(activeIndex), 0, 0, ww, contentHeight);
     for (var i = 0; i < INFO_PANELS.length; i++) {
         var p = panelAt(i);
         DOJSP3.show(p, isTabAvailable(i) && i === activeIndex);
     }
 }
 
+var deferredInfoWidth = false;
+function refreshInfoWidth() {
+    var oldHeight = tabAreaHeight, oldFont = infoStackFontKey;
+    layoutInfoStack();
+    if (oldHeight !== tabAreaHeight || oldFont !== infoStackFontKey) {
+        requestControllerPaint();
+    }
+}
+
 function layoutInfoStack() {
     if (ww <= 0 || wh <= 0) return;
 
+    deferredInfoWidth = false;
     ensureActiveTab();
     rebuildFont();
     if (isTabStripVisible()) {
@@ -552,10 +568,6 @@ function layoutInfoStack() {
         tabY = wh;
     }
 
-    for (var i = 0; i < INFO_PANELS.length; i++) {
-        var child = panelAt(i);
-        DOJSP3.move(child, 0, 0, ww, contentHeight);
-    }
     applyVisibility();
     rebuildInfoStackRenderModel();
     // Readiness means the controller can lay out what is available. A missing
@@ -591,7 +603,7 @@ function selectPanel(index, notify, allowHidden) {
     activeIndex = index;
     window.SetProperty(ACTIVE_PROPERTY, activeIndex);
     applyVisibility();
-    window.Repaint();
+    requestControllerPaint();
 
     if (notify !== false) {
         window.NotifyOthers('DarkOneJSP3.InfoStack.SelectionChanged', activeIndex);
@@ -634,7 +646,7 @@ function setTabVisible(index, visible) {
 
     hoverIndex = -1;
     layoutInfoStack();
-    window.Repaint();
+    requestControllerPaint();
     publishInfoStackMenuState();
 }
 
@@ -702,16 +714,16 @@ function setTabStripVisible(visible) {
 function tabFromPoint(x, y) {
     if (!isTabStripVisible() || y < tabY || y >= tabY + tabAreaHeight || x < 0 || x >= ww) return -1;
 
-    var visible = infoStackRenderModel.visible;
-    if (!visible.length) return -1;
-
-    var slot = DOJSP3.clamp(Math.floor(x * visible.length / Math.max(1, ww)), 0, visible.length - 1);
-    return visible[slot];
+    var rects = infoStackRenderModel.rects;
+    for (var i = 0; i < rects.length; i++) {
+        if (x >= rects[i].x && x < rects[i].x + rects[i].width) return rects[i].index;
+    }
+    return -1;
 }
 
 function on_colours_changed() {
     rebuildInfoStackRenderModel();
-    window.Repaint();
+    requestControllerPaint();
 }
 
 function on_size(width, height) {
@@ -745,20 +757,35 @@ function on_paint(gr, x, y, width, height) {
     }
 }
 
+function repaintTab(index) {
+    if (index < 0 || !tabAreaHeight) return;
+    var rects = infoStackRenderModel.rects;
+    for (var i = 0; i < rects.length; i++) {
+        var r = rects[i];
+        if (r.index === index && r.width > 0) {
+            window.RepaintRect(r.x, tabY, r.width, tabAreaHeight);
+            return;
+        }
+    }
+}
+
 function on_mouse_move(x, y) {
     var next = tabFromPoint(x, y);
     if (next !== hoverIndex) {
+        var previous = hoverIndex;
         hoverIndex = next;
         window.SetCursor(hoverIndex >= 0 ? CURSOR_HAND : CURSOR_ARROW);
-        window.RepaintRect(0, tabY, ww, tabAreaHeight);
+        repaintTab(previous);
+        repaintTab(next);
     }
 }
 
 function on_mouse_leave() {
     if (hoverIndex !== -1) {
+        var previous = hoverIndex;
         hoverIndex = -1;
         window.SetCursor(CURSOR_ARROW);
-        window.RepaintRect(0, tabY, ww, tabAreaHeight);
+        repaintTab(previous);
     }
 }
 
@@ -954,9 +981,8 @@ function on_notify_data(name, data) {
                 darkOneJsp3ApplyTheme(data, DARKONEJSP3_RESET_ROLE);
             }
             layoutInfoStack();
-            rebuildInfoStackRenderModel();
             publishInfoStackMenuState();
-            window.Repaint();
+            requestControllerPaint();
         } catch (themeError) {
             try { console.log('[DarkOneJSP3] InfoStack theme rejected: ' + themeError.message); } catch (logError) {}
         }
@@ -974,8 +1000,15 @@ function on_notify_data(name, data) {
         if (width === mainAreaWidth) return;
 
         mainAreaWidth = width;
-        layoutInfoStack();
-        window.Repaint();
+        // Keep the latest width while hidden. Startup and explicit selections
+        // still lay out immediately, even under the startup curtain.
+        if (typeof darkOneControllerRuntime !== 'undefined' && darkOneControllerRuntime &&
+                darkOneControllerRuntime.hidden() && startupReadiness.isReady()) {
+            deferredInfoWidth = true;
+            darkOneControllerRuntime.count('widthsDeferred');
+            return;
+        }
+        refreshInfoWidth();
         return;
     }
     if (name === DarkOneViewBridge.notification) {
@@ -1005,6 +1038,8 @@ function on_script_unload() {
 
 requestThemeManagerAvailability();
 scheduleThemeManagerResolution();
+// A reloaded receiver cannot depend on the next width change.
+window.NotifyOthers('DarkOneJSP3.InfoStack.MainAreaWidth.Query', true);
 
 // Install after initialization so asynchronous updates see complete controller state.
 if (typeof darkOneControllerRuntime !== 'undefined' && darkOneControllerRuntime) {

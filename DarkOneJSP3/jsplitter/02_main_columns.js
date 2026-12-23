@@ -2,11 +2,15 @@
 include(fb.ProfilePath + 'DarkOneJSP3\\jsplitter\\shared.js');
 
 var DARKONEJSP3_RESET_ROLE = "main-columns";
+var requestControllerPaint = typeof darkOneRepaint === 'function'
+    ? darkOneRepaint : function () { window.Repaint(); };
 
 // Replaces Panel Stack Splitter 02: left information stack, centre artwork /
 // spectrum column, and right playlist column.
 //
 // Version history (newest first):
+// v0.9.0 suppresses duplicate width broadcasts.
+//
 // v0.8.0 sends routine width snapshots asynchronously with a legacy fallback.
 //
 // v0.7.42 refreshes theme colours/layout without reloading native children.
@@ -93,7 +97,7 @@ function setMainLayoutMode(mode) {
 
     window.SetProperty(MAIN_LAYOUT_MODE_PROPERTY, mode);
     layoutMainColumns(mode, true);
-    window.Repaint();
+    requestControllerPaint();
 }
 
 function toggleMainLayoutMode() {
@@ -145,7 +149,7 @@ function broadcastDividerState() {
 function setDividerMode(mode) {
     mode = DIVIDER_PROTOCOL.normaliseMode(mode);
     window.SetProperty(DIVIDER_MODE_PROPERTY, mode);
-    window.Repaint();
+    requestControllerPaint();
     broadcastDividerState();
 }
 
@@ -285,6 +289,7 @@ function prepareArtSpectrum(width, height) {
     );
 }
 
+var lastSentMainWidth = 0;
 function layoutMainColumns(modeOverride, transition) {
     if (ww <= 0 || wh <= 0) return;
 
@@ -299,10 +304,13 @@ function layoutMainColumns(modeOverride, transition) {
     // InfoStack historically inferred the full main-area width from its fixed
     // left-column width. Supply the real width before moving it so the expanded
     // layout keeps exactly the same responsive tab font, padding and height.
-    if (typeof darkOneControllerRuntime !== 'undefined' && darkOneControllerRuntime) {
-        darkOneControllerRuntime.send(INFO_STACK_MAIN_AREA_WIDTH_NOTIFICATION, String(ww));
-    } else {
-        window.NotifyOthers(INFO_STACK_MAIN_AREA_WIDTH_NOTIFICATION, String(ww));
+    if (lastSentMainWidth !== ww) {
+        lastSentMainWidth = ww;
+        if (typeof darkOneControllerRuntime !== 'undefined' && darkOneControllerRuntime) {
+            darkOneControllerRuntime.send(INFO_STACK_MAIN_AREA_WIDTH_NOTIFICATION, String(ww));
+        } else {
+            window.NotifyOthers(INFO_STACK_MAIN_AREA_WIDTH_NOTIFICATION, String(ww));
+        }
     }
 
     // ArtSpectrum contains native child windows. Hide only this outer host while
@@ -360,7 +368,7 @@ function isDividerPoint(x) {
 }
 
 function on_colours_changed() {
-    window.Repaint();
+    requestControllerPaint();
 }
 
 function on_size(width, height) {
@@ -390,7 +398,7 @@ function on_paint(gr) {
 function refreshMainColumnsTheme(change) {
     if (darkOneJsp3ThemeHasChanges(change, [MAIN_LAYOUT_MODE_PROPERTY]))
         layoutMainColumns(mainLayoutMode(), true);
-    window.Repaint();
+    requestControllerPaint();
     return true;
 }
 
@@ -417,7 +425,7 @@ function on_notify_data(name, data) {
             // Repaint them after every visualiser state change even when standard
             // column geometry itself is unchanged. This prevents child-window
             // invalidation from leaving either standard divider visually erased.
-            window.Repaint();
+            requestControllerPaint();
         }
         return;
     }
@@ -446,7 +454,7 @@ function on_notify_data(name, data) {
                 DIVIDER_MODE_PROPERTY,
                 requestedState.mode
             );
-            window.Repaint();
+            requestControllerPaint();
             broadcastDividerState();
         }
         return;

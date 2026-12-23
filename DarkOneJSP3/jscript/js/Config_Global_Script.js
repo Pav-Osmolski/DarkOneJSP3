@@ -1735,7 +1735,29 @@ function darkOneToolsMenu(x, y) {
 
     darkOneAppendToolsStartupMenu(startup, startupTransition, startupState);
     startup.AppendTo(m, MF_STRING, 'Startup');
-    m.AppendMenuItem(MF_STRING, 9901, 'Diagnostics...');
+    var commands = DarkOneViewBridge.commands;
+    var actions = [
+        [9901, 'System information...', commands.diagnostics],
+        [9902, 'Installation health check...', commands.health],
+        [9903, 'Panel status...', commands.panels],
+        [9904, 'Performance statistics...', commands.performance],
+        [9905, 'Runtime bridge status...', commands.bridges],
+        [9906, 'Reset performance statistics', commands.resetStats]
+    ];
+    var diagnostics = window.CreatePopupMenu(); menus.push(diagnostics);
+    for (var d = 0; d < actions.length; d++) {
+        if (d === 5) diagnostics.AppendMenuSeparator();
+        diagnostics.AppendMenuItem(MF_STRING, actions[d][0], actions[d][1]);
+    }
+    diagnostics.AppendTo(m, MF_STRING, 'Diagnostics');
+    var windowMenu = window.CreatePopupMenu(); menus.push(windowMenu);
+    actions.push([9910, 'Toggle fullscreen', commands.fullscreen],
+        [9911, 'Maximise', commands.maximise], [9912, 'Restore', commands.restore],
+        [9913, 'Minimise', commands.minimise]);
+    for (var w = 6; w < actions.length; w++) {
+        windowMenu.AppendMenuItem(MF_STRING, actions[w][0], actions[w][1]);
+    }
+    windowMenu.AppendTo(m, MF_STRING, 'Window');
 
     m.AppendMenuSeparator();
     reset.AppendMenuItem(MF_STRING, 9700, 'Reset this panel');
@@ -1772,9 +1794,10 @@ function darkOneToolsMenu(x, y) {
     }
 
     if (bottomAreaHandled) return true;
-    if (idx === 9901) {
-        if (!DarkOneViewBridge.writeCommand(DarkOneViewBridge.commands.diagnostics, null)) {
-            utils.MessageBox('The diagnostics request could not be sent.', 'DarkOneJSP3', 0x00000010);
+    for (var a = 0; a < actions.length; a++) {
+        if (idx !== actions[a][0]) continue;
+        if (!DarkOneViewBridge.writeCommand(actions[a][2], null)) {
+            utils.MessageBox('The request could not be sent.', 'DarkOneJSP3', 0x00000010);
         }
         return true;
     }

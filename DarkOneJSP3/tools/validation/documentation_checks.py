@@ -179,7 +179,7 @@ def run(ctx: ValidationContext) -> None:
         if requirements_body:
             for component in [
                     'foobar2000 v2 x64', 'Columns UI', 'JScript Panel 3.8.5',
-                    'JSplitter 4.x', 'Enhanced Spectrum Analyser',
+                    'JSplitter 4.4.8 or later', 'Enhanced Spectrum Analyser',
                     'Waveform Minibar (mod)']:
                 if component not in requirements_body:
                     errors.append('README.md no longer lists ' + component + ' as a requirement')
@@ -195,7 +195,7 @@ def run(ctx: ValidationContext) -> None:
                 ('docs/README.md supported environment', docs_environment)]:
             for component in [
                     'foobar2000 v2 x64', 'Columns UI', 'JScript Panel 3',
-                    'JSplitter 4.x', 'Enhanced Spectrum Analyser',
+                    'JSplitter 4.4.8 or later', 'Enhanced Spectrum Analyser',
                     'Waveform Minibar (mod)']:
                 if component not in body:
                     errors.append(label + ' no longer lists ' + component)

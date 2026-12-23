@@ -274,7 +274,7 @@ def run(ctx: ValidationContext) -> None:
         for token in [
             'var infoStackRenderModel = {',
             'function rebuildInfoStackRenderModel()',
-            'var visible = infoStackRenderModel.visible;',
+            'if (x >= rects[i].x && x < rects[i].x + rects[i].width) return rects[i].index;',
             'var rects = infoStackRenderModel.rects;',
             'var infoStackFontKey =',
             'if (!force && key === infoStackFontKey) return false;',

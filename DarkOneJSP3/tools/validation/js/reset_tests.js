@@ -474,6 +474,7 @@ suite("JSplitter reset receiver", function () {
         vm.runInThisContext(fs.readFileSync(
             __path("DarkOneJSP3/shared/reset_defaults.js"), 'utf8'));
     };
+    global.utils = {Version:'4.4.8'};
     global.DARKONEJSP3_RESET_ROLE = 'info-stack';
     vm.runInThisContext(fs.readFileSync(
         __path("DarkOneJSP3/jsplitter/shared.js"), 'utf8'));

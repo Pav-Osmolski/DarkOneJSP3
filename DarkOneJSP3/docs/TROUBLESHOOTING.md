@@ -51,8 +51,9 @@ is set to Off.
 
 ### Display/Waveform flashes black after an optional reveal
 
-Black reveal and Staged reveal paint the hidden root to DarkOne grey, wait
-150 ms for the native DisplayStack surface to settle, then show the children.
+Black reveal and Staged reveal prepare the saved background before showing
+the children. JSplitter 4.4.8 can reveal them 50 ms after an early ready
+paint. The fallback delay is 150 ms.
 Confirm that JSplitter 01 and 06 load the supplied controllers.
 
 ### A brief light-grey native frame appears with Transition Off
@@ -751,27 +752,21 @@ The cache budget covers retained bitmaps, not temporary decoder memory or the
 total foobar2000 process. Reload the panel after externally replacing a cached
 image under the same filename.
 
-### JSplitter 4.4.0 and controller diagnostics
+### JSplitter 4.4.8 and controller diagnostics
 
-DarkOneJSP3 targets JSplitter 4.4.0 or later. Update all supplied scripts together
-and restart foobar2000; the FCL does not need re-importing. New APIs are detected
-at runtime: unavailable BroadcastChannel uses the legacy notifications, missing
-statistics are reported as unavailable, and older paint callbacks draw normally.
+If a controller reports an unsupported JSplitter version, install
+[JSplitter 4.4.8 or later](https://github.com/dima-lur/jsplitter/releases)
+and restart foobar2000.
 
-TOOLS > Diagnostics requests a local report from the six JSplitter controllers.
-The popup and console show callback counts, average/maximum/last duration in
-milliseconds, available memory information and the message transport. Missing
-panels indicate that a controller is absent, has not loaded or uses older scripts.
-Reports are produced only when requested and are not uploaded anywhere.
+Run **TOOLS > Diagnostics > Installation health check** for missing sample
+helpers. Errors naming jsp3EnhancedHandleSampleReset, _combined_artwork,
+_album_notes or either playlist cadence reporter can occur after a component
+update overwrites enhanced samples. Check Preferences > Components for
+JScript Panel 3.8.5. Then close foobar2000 and merge both supplied folders
+again, including user-components-x64. Replace the supplied files and restart.
 
-The timing counters cover this script session, including script setup, layout,
-painting and notifications. They do not measure native child rendering, full
-startup latency, or image decoding in JScript Panel 3. Memory statistics retain
-the host's scope: do not add controller snapshots together as process totals.
-
-High-resolution timers remain optional and are not enabled by these scripts.
-Background Workers and artwork-generated themes are not part of this update.
-
-Automated checks use simulated host APIs. Native foobar2000/JSplitter 4.4.0 smoke
-testing is still required: check startup, repeated layout changes, theme apply,
-colour-picker ownership, Diagnostics and controller reloads before publishing.
+Use **Panel status** after opening each layout. Check exact child titles and
+controller assignments for missing entries. Use **Performance statistics** and
+**Runtime bridge status** for timing and communication problems. Reports
+cover JSplitter controllers only. Review console output before sharing it.
+The report stays local. Memory readings may overlap between panels.

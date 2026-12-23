@@ -17,6 +17,9 @@ var qsW = 1;
 var qsH = 1;
 var runtimeBridgePollTimer = null;
 var runtimeBridgePollTick = 0;
+var runtimeBridgePolling = false;
+var runtimeBridgeClosed = false;
+var bridgeQuietTicks = 0;
 var bottomAreaCommitApplyTimer = null;
 var bottomAreaPendingCommitId = '';
 var bottomAreaLastCommitId = '';
@@ -602,6 +605,13 @@ function cancelPendingThemeCommand() {
 }
 
 function applyThemeCommandNow(command, coordinated) {
+    var rt = typeof darkOneControllerRuntime !== 'undefined' && darkOneControllerRuntime;
+    var started = rt && rt.mark();
+    try { return applyControlsTheme(command, coordinated); }
+    finally { if (rt) rt.finish('themeApply', started); }
+}
+
+function applyControlsTheme(command, coordinated) {
     if (!command) return false;
     if (command.id === lastThemeCommandId) {
         acknowledgeThemeCommandFile(command.id);
@@ -899,7 +909,8 @@ function syncViewCommandFile() {
 }
 
 function ensureRuntimeBridge() {
-    if (runtimeBridgePollTimer) return;
+    if (runtimeBridgePollTimer || runtimeBridgePolling || runtimeBridgeClosed) return;
+    runtimeBridgePolling = true;
     lastResetCommandId = String(window.GetProperty(LAST_RESET_COMMAND_PROPERTY, '') || '');
     lastThemeCommandId = String(window.GetProperty(LAST_THEME_COMMAND_PROPERTY, '') || '');
     syncBottomAreaCommitFile();
@@ -910,38 +921,62 @@ function ensureRuntimeBridge() {
     syncQuickSearchLayoutCommand();
     syncViewCommandFile();
     runtimeBridgePollTick = 0;
+    runtimeBridgePolling = false;
     var poll = function () {
         runtimeBridgePollTimer = null;
-        // Short-lived commits are always consumed first. Slower fallbacks can
-        // therefore never expose canonical state ahead of a coordinated apply.
-        syncBottomAreaCommitFile();
-        releasePendingThemeRelay();
-        runtimeBridgePollTick++;
-        if (runtimeBridgePollTick % RUNTIME_COMMAND_POLL_DIVISOR === 0) {
-            syncQuickSearchLayoutCommand();
-            syncViewCommandFile();
+        if (runtimeBridgeClosed) return;
+        runtimeBridgePolling = true;
+        var rt = typeof darkOneControllerRuntime !== 'undefined' && darkOneControllerRuntime;
+        var started = rt && rt.mark();
+        try {
+            pollRuntimeFiles(rt);
+        } finally {
+            if (rt) rt.finish('controlsPoll', started);
+            runtimeBridgePolling = false;
+            if (!runtimeBridgeClosed) runtimeBridgePollTimer = setTimeout(poll, RUNTIME_BRIDGE_POLL_INTERVAL);
         }
-        if (runtimeBridgePollTick % RUNTIME_STATE_POLL_DIVISOR === 0) {
-            syncBottomAreaStateFile(false);
-        }
-        if (runtimeBridgePollTick % RESET_COMMAND_POLL_DIVISOR === 0) {
-            syncResetCommandFile();
-        }
-        if (runtimeBridgePollTick % THEME_COMMAND_POLL_DIVISOR === 0) {
-            syncThemeCommandFile();
-        }
-        if (runtimeBridgePollTick % THEME_CAPTURE_POLL_DIVISOR === 0) {
-            syncThemeCaptureQueryFile();
-        }
-        if (runtimeBridgePollTick >= 2000000000) {
-            runtimeBridgePollTick = 0;
-        }
-        runtimeBridgePollTimer = setTimeout(poll, RUNTIME_BRIDGE_POLL_INTERVAL);
     };
-    runtimeBridgePollTimer = setTimeout(poll, RUNTIME_BRIDGE_POLL_INTERVAL);
+    if (!runtimeBridgeClosed) runtimeBridgePollTimer = setTimeout(poll, RUNTIME_BRIDGE_POLL_INTERVAL);
+}
+
+function pollRuntimeFiles(rt) {
+    // Short-lived commits are always consumed first. Slower fallbacks can
+    // therefore never expose canonical state ahead of a coordinated apply.
+    var changed = syncBottomAreaCommitFile();
+    releasePendingThemeRelay();
+    if (changed || bottomAreaPendingCommitId || pendingThemeRelay || activeThemeCapture ||
+            pendingThemeCommandId || bottomAreaExpectedState) bridgeQuietTicks = 0;
+    else if (bridgeQuietTicks < 200) bridgeQuietTicks++;
+    runtimeBridgePollTick++;
+    if (runtimeBridgePollTick % RUNTIME_COMMAND_POLL_DIVISOR === 0) {
+        var quiet = bridgeQuietTicks >= 200 && rt && rt.background();
+        if (!quiet || runtimeBridgePollTick % 8 === 0) {
+            var layoutChanged = syncQuickSearchLayoutCommand();
+            if (syncViewCommandFile() || layoutChanged) bridgeQuietTicks = 0;
+        } else rt.count('commandBackoffs');
+    }
+    if (runtimeBridgePollTick % RUNTIME_STATE_POLL_DIVISOR === 0) {
+        // Only back off the recovery snapshot. Commands keep their deadlines.
+        if (bridgeQuietTicks < 200 || runtimeBridgePollTick % 80 === 0) {
+            if (syncBottomAreaStateFile(false)) bridgeQuietTicks = 0;
+        } else if (rt) rt.count('stateBackoffs');
+    }
+    if (runtimeBridgePollTick % RESET_COMMAND_POLL_DIVISOR === 0) {
+        syncResetCommandFile();
+    }
+    if (runtimeBridgePollTick % THEME_COMMAND_POLL_DIVISOR === 0) {
+        syncThemeCommandFile();
+    }
+    if (runtimeBridgePollTick % THEME_CAPTURE_POLL_DIVISOR === 0) {
+        syncThemeCaptureQueryFile();
+    }
+    if (runtimeBridgePollTick >= 2000000000) {
+        runtimeBridgePollTick = 0;
+    }
 }
 
 function disposeRuntimeBridge() {
+    runtimeBridgeClosed = true;
     pendingThemeRelay = null;
     pendingBottomThemeCommand = null;
     pendingParentPaintId = '';

@@ -350,6 +350,8 @@ volume-write frequency above the protected 16 ms maximum cadence.
 
 DarkOne Tools is available only from the optional TOOLS button described above.
 Its first command is Theme Manager, followed by Appearance and Buttons.
+See [Controller diagnostics](#controller-diagnostics) to check your installation
+and [Window controls](#window-controls) to enter or leave fullscreen.
 
 ### Theme Manager
 
@@ -519,7 +521,10 @@ A short-lived commit marker is written to
 js_data\darkonejsp3.bottom-area-command.txt with one shared apply timestamp.
 Bottom Controls checks for active commits every 25 ms and relays the same target
 time inside the JSplitter domain. One ordered scheduler also checks Quick Search
-and View commands every 100 ms, and the canonical state fallback every 500 ms.
+and View commands every 100 ms and recovery state every 500 ms. After five
+quiet seconds, recovery checks run every two seconds. Hidden or minimised
+controllers can check View and Quick Search commands every 200 ms and idle
+queue commands every 200 ms instead of 50 ms.
 Failed canonical-state writes are logged with the target path and receive up to
 eight bounded retries. Bottom Controls retains the applied revision while the
 file is stale, repairs it after a bounded deadline and yields only to a provably
@@ -578,8 +583,9 @@ Defaults:
 - Minimum black hold: 250 ms
 - Layout-readiness timeout: 2000 ms
 
-Black reveal and Staged reveal wait 150 ms after the final root repaint before
-showing native child windows. Staged reveal shows the bottom controls 125 ms
+Black reveal and Staged reveal normally wait up to 150 ms after requesting
+the backing frame. If all controllers are ready, an early paint
+can shorten this to 50 ms after that paint. Staged reveal shows the bottom controls 125 ms
 after the main area. Network requests and artwork downloads do not hold the
 interface closed.
 
@@ -601,6 +607,38 @@ Utilities
 DarkOneJSP3 uses the DARKONEJSP3.* property namespace for project-managed
 control and display settings. Legacy DARKONE2021.* properties are not read or
 recreated.
+
+### Controller diagnostics
+
+Use **TOOLS > Diagnostics** for a local snapshot. Select a tab
+in the native dialog or use Left and Right. Scroll with the wheel or Page Up and
+Page Down. Esc closes the dialog. Reopen it for fresh data. If the dialog
+fails to open, the selected page opens as a standard popup. The full report
+also appears in the foobar2000 console.
+
+- **System information** shows host versions, timers and system details.
+- **Installation health check** looks for JScript Panel and checks the enhanced
+  helpers, reset, artwork, Album Notes and playlist scripts for expected code.
+  Confirm JScript Panel 3.8.5 manually in Preferences > Components.
+- **Panel status** shows which controllers responded, their visibility, memory
+  and whether the optional Theme Manager was detected. A hidden host may still
+  be waiting for its first layout. Recheck after displaying it.
+- **Performance statistics** shows controller callback timings in milliseconds,
+  skipped moves and visibility changes, and deferred updates. The startup gate
+  measures the wait before the backing frame, including the configured hold.
+  Theme timings cover script callbacks, excluding final native painting.
+- **Runtime bridge status** shows width notifications, queue publication and
+  control polling. Counts describe this session and are not CPU percentages.
+- **Reset performance statistics** clears session counters across controllers.
+  It leaves settings, active timers, queue contents and message ordering intact.
+
+### Window controls
+
+**TOOLS > Window > Toggle fullscreen** enters
+or leaves fullscreen on the current monitor. Choose **Restore** to exit
+fullscreen and return to the previous placement, or to restore a maximised
+window. **Maximise** and **Minimise** control the main player. Fullscreen is a
+session setting. The root controller owns it. Use the same TOOLS menu to exit.
 
 ## 3. Centre display, Album Art and Spectrum
 
@@ -1747,11 +1785,3 @@ Search honours the same reset scopes:
 appearance resets sizing, font, icon, frame and colours; behaviour resets search
 and result preferences. Tag definitions, history and favourites are preserved by
 scoped resets and cleared only by the panel's explicit complete reset.
-
-## Controller diagnostics
-
-Choose TOOLS > Diagnostics to open a local JSplitter controller report. It includes
-session callback timings, available memory/system details and whether routine
-layout-width updates use BroadcastChannel or the legacy fallback. Details are
-also written to the foobar2000 console. This does not profile the separate JScript
-Panel 3 samples. No settings are changed by requesting a report.

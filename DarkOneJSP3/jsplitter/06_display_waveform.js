@@ -1,6 +1,8 @@
 "use strict";
 include(fb.ProfilePath + 'DarkOneJSP3\\jsplitter\\shared.js');
 var DARKONEJSP3_RESET_ROLE = "display-waveform";
+var requestControllerPaint = typeof darkOneRepaint === 'function'
+    ? darkOneRepaint : function () { window.Repaint(); };
 
 // Replaces Panel Stack Splitter 06.
 //
@@ -150,7 +152,7 @@ function applySharedBottomAreaState(data, repaint) {
     sharedBottomAreaState = state;
 
     if (changed && repaint !== false && backgroundMode() === BACKGROUND_AUTOMATIC) {
-        window.Repaint();
+        requestControllerPaint();
     }
     return changed;
 }
@@ -254,7 +256,7 @@ function applyBottomAreaGeometry(data) {
         geometry.displayTop !== bottomAreaGradientOffsetY;
     bottomAreaGradientHeight = geometry.height;
     bottomAreaGradientOffsetY = geometry.displayTop;
-    if (changed && (backgroundLinearGradient() || sharedSoftDepth())) window.Repaint();
+    if (changed && (backgroundLinearGradient() || sharedSoftDepth())) requestControllerPaint();
     return changed;
 }
 
@@ -337,7 +339,7 @@ function setBackgroundMode(mode) {
         BACKGROUND_MODE_PROPERTY,
         DarkOneColour.normaliseMode(mode, BACKGROUND_MODES, BACKGROUND_AUTOMATIC)
     );
-    window.Repaint();
+    requestControllerPaint();
 }
 
 function setCustomBackgroundColour() {
@@ -384,7 +386,7 @@ function setWaveformVisible(visible) {
 
     DOJSP3.show(waveform, visible);
     waveformVisible = visible;
-    window.Repaint();
+    requestControllerPaint();
     return true;
 }
 
@@ -458,7 +460,7 @@ function layoutDisplayWaveform() {
 }
 
 function on_colours_changed() {
-    window.Repaint();
+    requestControllerPaint();
 }
 
 function on_size(width, height) {
@@ -514,7 +516,7 @@ function on_playback_stop(reason) {
 
 function refreshDisplayWaveformTheme() {
     // Paint reads the two theme-owned background properties directly.
-    window.Repaint();
+    requestControllerPaint();
     return true;
 }
 

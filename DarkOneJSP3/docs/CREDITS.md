@@ -2,7 +2,7 @@
 
 DarkOneJSP3 is an unofficial community continuation of the DarkOne family of
 foobar2000 themes. It combines the original DarkOne visual identity and panel
-concepts with a modern x64 architecture based on Columns UI, JSplitter 4.x and
+concepts with a modern x64 architecture based on Columns UI, JSplitter and
 JScript Panel 3.8.5.
 
 ## Project direction and adaptation

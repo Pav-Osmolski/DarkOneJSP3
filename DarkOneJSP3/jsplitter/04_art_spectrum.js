@@ -4,6 +4,8 @@ include(fb.ProfilePath + 'DarkOneJSP3\\jsplitter\\shared.js');
 // Replaces Panel Stack Splitter 04.
 
 var DARKONEJSP3_RESET_ROLE = "art-spectrum";
+var requestControllerPaint = typeof darkOneRepaint === 'function'
+    ? darkOneRepaint : function () { window.Repaint(); };
 
 var startupReadiness = DarkOneProtocol.startup.createReadinessBridge(
     window,
@@ -37,7 +39,7 @@ function setArtSpectrumMode(mode) {
     window.SetProperty(ART_SPECTRUM_MODE_PROPERTY, mode);
     layoutArtSpectrum();
     broadcastArtSpectrumMode();
-    window.Repaint();
+    requestControllerPaint();
 }
 
 function toggleVisualiser() {
@@ -95,7 +97,7 @@ function on_paint(gr) {
 function refreshArtSpectrumTheme() {
     layoutArtSpectrum();
     broadcastArtSpectrumMode();
-    window.Repaint();
+    requestControllerPaint();
     return true;
 }
 

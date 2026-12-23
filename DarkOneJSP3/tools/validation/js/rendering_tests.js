@@ -1434,7 +1434,7 @@ suite("bottom-area cross-host state", function () {
     // native popup must be disposed exactly once for selection, cancellation
     // and picker failure, while state changes only for a valid new colour.
     function assertMenusDisposedOnce(panel, label) {
-        if (panel.popupMenus.length !== 21 || panel.popupMenus.some(menu => menu.disposed !== 1))
+        if (panel.popupMenus.length !== 23 || panel.popupMenus.some(menu => menu.disposed !== 1))
             throw new Error(label + ' did not dispose every DarkOne Tools popup exactly once');
     }
 
@@ -1462,7 +1462,7 @@ suite("bottom-area cross-host state", function () {
             'Button style,Button depth,Button roundness')
         throw new Error('DarkOne Tools top-level Buttons hierarchy changed');
     if (pickerPanel.popupMenus[0].children.map(item => item[1]).join(',') !==
-            'Appearance,Buttons,Fonts,High-DPI / scaling,Startup,Reset DarkOneJSP3,Utilities')
+            'Appearance,Buttons,Fonts,High-DPI / scaling,Startup,Diagnostics,Window,Reset DarkOneJSP3,Utilities')
         throw new Error('DarkOne Tools top-level hierarchy/order changed');
     if (pickerPanel.popupMenus[17].items.map(item => item[2]).join(',') !==
             'Renderer: Direct2D + DirectWrite (JSP3),Open DarkOneJSP3 folder,Open JScript Panel js_data cache,Open JScript Panel 3 component folder,Panel properties,Configure script...,Reload this panel')
@@ -1619,6 +1619,13 @@ suite("bottom-area cross-host state", function () {
             pickerPanel.popupMenus[14].items.find(item => item[1] === 9865)[0] !== 0)
         throw new Error('DarkOne Tools did not render the current root-owned Startup state');
     assertMenusDisposedOnce(pickerPanel, 'Startup state display');
+
+    pickerPanel.setPopupCommand(9910);
+    pickerPanel.api.toolsMenu(10, 20);
+    const windowCommand = pickerPanel.api.viewBridge.parse(files['P:\\js_data\\darkonejsp3.view-command.txt'], Date.now());
+    if (!windowCommand || windowCommand.command !== 'window-fullscreen')
+        throw new Error('Native window menu lost its fullscreen command');
+    assertMenusDisposedOnce(pickerPanel, 'Fullscreen selection');
 
     pickerPanel.setPopupCommand(9862);
     if (!pickerPanel.api.toolsMenu(10, 20))
@@ -2462,7 +2469,7 @@ suite("bottom-area cross-host state", function () {
     restartedPanel.api.dispose();
 });
 
-suite("JSplitter gradient run cache", function () {
+suite("JSplitter minimum version and gradient run cache", function () {
     const fs = require('fs');
     const source = fs.readFileSync(__path("DarkOneJSP3/jsplitter/shared.js"), 'utf8');
     let blendCalls = 0;
@@ -2479,7 +2486,13 @@ suite("JSplitter gradient run cache", function () {
         'include', 'DarkOneColour', 'window', 'fb', 'utils',
         source + '\nreturn DOJSP3;'
     );
-    const api = factory(function(){}, colour, {GetPanel(){return null;}}, {}, {});
+    const loadHost = version => factory(function(){}, colour, {GetPanel(){return null;}}, {}, {Version:version});
+    const assert = require('assert');
+    for (const version of ['4.2.1','4.4.0','4.4.7','4.4.8-beta.1','4.3.99','4.4.8invalid','unknown']) {
+        assert.throws(() => loadHost(version), /requires JSplitter 4\.4\.8 or later/);
+    }
+    for (const version of ['v4.4.8','4.4.8+build','4.4.10','4.10.0','5.0.0']) loadHost(version);
+    const api = loadHost('4.4.8');
     const fills = [];
     const gr = {FillSolidRect(x,y,w,h,c){fills.push([x,y,w,h,c]);}};
     api.fillVerticalGradient(gr, 0, 0, 100, 120, 0xff202020, 0xff161616);
@@ -3802,7 +3815,7 @@ suite("saved theme startup backing", function () {
     const files = new Map();
     let reads = 0;
     const ctx = {fb: {ProfilePath: ""}, include() {}, window: {},
-        utils: {ReadTextFile(path) { reads++; return files.get(path) || ""; }},
+        utils: {Version:'4.4.8', ReadTextFile(path) { reads++; return files.get(path) || ""; }},
         ww: 1920, wh: 1080, startupComplete: true, startupPreview: false};
     vm.createContext(ctx);
     ["shared/colour_utils.js", "shared/jsplitter_protocols.js", "jsplitter/shared.js"].forEach(path =>
@@ -4172,7 +4185,7 @@ suite('JSplitter asynchronous controller runtime', function () {
             panels.filter(p=>p.host!==host).forEach(p=>p.handler(name,data));
         }};
         Object.defineProperty(host,'JsMemoryStats',{get(){memoryReads++;return {Heap:123};}});
-        const runtime=create(host,{Channel:channelClass,now:()=>time,
+        const runtime=create(host,{Channel:channelClass,now:()=>time,minimized:()=>false,
             systemInfo:()=>({OS:'test'}),highResolutionTimers:()=>false,show:text=>shown=text});
         const handler=runtime.bind((name,data)=>{events.push([id,name,data]);time+=2;});
         const panel={host,runtime,handler};panels.push(panel);return panel;
@@ -4201,13 +4214,17 @@ suite('JSplitter asynchronous controller runtime', function () {
     assert(report.panels[0].timingsMs.paint.count===2&&report.panels[0].timingsMs.paint.maximum===7,
         'Callback timing aggregation lost normal or exceptional calls');
     assert(report.system.OS==='test'&&report.highResolutionTimers===false,'System diagnostics missing');
+    a.runtime.resetStats();
+    assert(Object.keys(b.runtime.snapshot().timingsMs).length===0 &&
+        a.runtime.snapshot().messages.sent===0 && channels.every(c=>!c.closed),
+        'Reset did not clear both sessions while keeping transport active');
     failPost=true;
     a.runtime.send(width,'1300');
     assert(channels.every(c=>c.closed)&&events.some(e=>e[1]===width&&e[2]==='1300'),
-        'Post failure did not switch controllers together to legacy delivery');
-    const legacy=make(3,null);
-    legacy.runtime.send(width,'1400');
-    assert(events.some(e=>e[0]===2&&e[2]==='1400'),'Legacy host fallback failed');
+        'Post failure did not switch controllers together to synchronous delivery');
+    const offline=make(3,class {constructor(){throw Error('channel creation failed');}});
+    offline.runtime.send(width,'1400');
+    assert(events.some(e=>e[0]===2&&e[2]==='1400'),'Channel creation failure lost width notification');
     failPost=false;
     const c=make(4,Channel),d=make(5,Channel);
     c.runtime.send(width,'1500');d.runtime.close();
@@ -4279,3 +4296,152 @@ suite('JSplitter partial InfoStack painting', function () {
     assert(clipped.width===5&&clipped.height===5,'Update rectangle was not clipped to the panel');
 });
 
+
+suite('InfoStack hit targets, lazy layout and hidden width changes', function () {
+    const fs = require('fs'), vm = require('vm'), assert = require('assert');
+    const panels = new Map(), ops = [], rects = [], props = new Map();
+    const ctx = vm.createContext({
+        fb:{ProfilePath:''}, gdi:{Font:(name,size)=>({Height:size+2})},
+        performance:require('perf_hooks').performance, BroadcastChannel:class {close(){} postMessage(){}},
+        utils:{Version:'4.4.8', IsFile:()=>false, WriteTextFile(){}, CreateFolder(){}},
+        setTimeout(){return 1;},clearTimeout(){},
+        window:{ID:3,IsVisible:true,NotifyOthers(){},SetCursor(){},Repaint(){},
+            RepaintRect(...r){rects.push(r);},GetColourCUI(){return 0xff202020;},
+            GetProperty:(key,d)=>props.has(key)?props.get(key):d,SetProperty:(k,v)=>props.set(k,v),
+            GetPanel(name){
+                if(!panels.has(name)) panels.set(name,{
+                    Move(x,y,w,h){ops.push([name,'move',w,h]);},
+                    Show(b){ops.push([name,'show',b]);}
+                });
+                return panels.get(name);
+            }}
+    });
+    ctx.include = path=>vm.runInContext(fs.readFileSync(__path(path.replace(/\\/g,'/')),'utf8'),ctx);
+    ctx.include('DarkOneJSP3/jsplitter/03_info_stack_tabs.js');
+    ctx.on_size(500,400);
+    assert.strictEqual(ops.filter(e=>e[1]==='move').length,1);
+    for (let pages of [6,7]) {
+        if(pages===7)ctx.resolveThemeManagerPanel(true);
+        for(const w of [1,5,83,499,500,501,769,1216]) {
+            ctx.on_size(w,400);
+            const painted = ctx.infoStackRenderModel.rects;
+            assert.strictEqual(painted.length,pages);
+            for(let x=0;x<w;x++)assert.strictEqual(ctx.tabFromPoint(x,ctx.tabY),
+                painted.find(r=>x>=r.x&&x<r.x+r.width).index);
+            assert.strictEqual(ctx.tabFromPoint(w,ctx.tabY),-1);
+        }
+    }
+    ctx.on_size(500,400); ops.length=0;
+    ctx.on_size(500,400); assert.strictEqual(ops.length,0);
+    ctx.selectPanel(3,true);
+    assert(ops.findIndex(e=>e[1]==='move'&&e[2]===500)>=0);
+    assert(ops.findIndex(e=>e[1]==='move')<ops.findIndex(e=>e[1]==='show'&&e[2]));
+    ctx.on_mouse_move(3,ctx.tabY); rects.length=0;
+    ctx.on_mouse_move(80,ctx.tabY); assert.strictEqual(rects.length,2);
+    assert(rects.every(r=>r[2]===71));
+    ctx.window.IsVisible=false; ctx.on_visibility_changed(false); ops.length=0;
+    for(let i=0;i<100;i++)ctx.on_notify_data(ctx.INFO_STACK_MAIN_AREA_WIDTH_NOTIFICATION,String(2400+i));
+    assert.strictEqual(ops.length,0);
+    ctx.window.IsVisible=true;ctx.on_visibility_changed(true);
+    assert.strictEqual(ctx.deferredInfoWidth,false);
+    assert.strictEqual(ctx.mainAreaWidth,2499);
+    assert.strictEqual(ops.filter(e=>e[1]==='move').length,1);
+    ctx.on_script_unload();
+});
+
+suite('Root readiness, startup painting and background queue cadence', function () {
+    const fs=require('fs'),vm=require('vm'),assert=require('assert');
+    const timers=new Map(), visible={}, props=new Map();
+    let id=0;
+    const ctx=vm.createContext({
+        fb:{ProfilePath:'',TitleFormat(){return {};},Window:{IsMinimized:false}},
+        plman:{GetPlaybackQueueContents(){return [];}},
+        performance:require('perf_hooks').performance, BroadcastChannel:class {close(){} postMessage(){}},
+        utils:{Version:'4.4.8',WriteTextFile(){return true;},CreateFolder(){},IsFile(){return false;},ReadTextFile(){return '';}},
+        window:{ID:1,IsVisible:true,GetProperty:(k,d)=>props.has(k)?props.get(k):d,
+            SetProperty:(k,v)=>props.set(k,v),NotifyOthers(){},Repaint(){},
+            GetPanel(name){return {Show(b){visible[name]=b;},Move(){}};}},
+        setTimeout(fn,ms){timers.set(++id,{fn,ms});return id;},clearTimeout(i){timers.delete(i);}
+    });
+    ctx.include=path=>vm.runInContext(fs.readFileSync(__path(path.replace(/\\/g,'/')),'utf8'),ctx);
+    function fire(i,ms){const t=timers.get(i);assert(t);assert.strictEqual(t.ms,ms);timers.delete(i);t.fn();}
+    ctx.include('DarkOneJSP3/jsplitter/01_root.js');
+    props.set(ctx.STARTUP_TRANSITION_PROPERTY,2);
+    props.set(ctx.STARTUP_MINIMUM_DELAY_PROPERTY,0);
+    ctx.on_size(1600,900);
+    const draw={FillSolidRect(){}};
+    ctx.on_paint(draw);
+    assert(!visible['DOJSP3.Main']);
+    for(const key of ctx.STARTUP_CONTROLLERS)ctx.on_notify_data(ctx.STARTUP_PROTOCOL.notifications.ready,key);
+    const old=ctx.stageTimer;
+    ctx.on_paint(draw);
+    assert(!timers.has(old));
+    fire(ctx.stageTimer,50);
+    assert(visible['DOJSP3.Main']&&!visible['DOJSP3.Controls']);
+    fire(ctx.stageTimer,125);
+    assert(visible['DOJSP3.Controls']);
+    ctx.startupReady={};ctx.beginStartupGate(false);
+    fire(ctx.safetyTimer,2000);ctx.on_paint(draw);
+    fire(ctx.stageTimer,150);fire(ctx.stageTimer,125);
+    assert(visible['DOJSP3.Controls']);
+    ctx.fb.Window.IsMinimized=true;
+    for(let i=0;i<20;i++)fire(ctx.queueBridgeCommandTimer,50);
+    ctx.fb.Window.IsMinimized=false;
+    fire(ctx.queueBridgeCommandTimer,200);fire(ctx.queueBridgeCommandTimer,50);
+    ctx.on_script_unload();assert.strictEqual(timers.size,0);
+});
+
+suite('Idle control polling keeps commit and reset deadlines',function(){
+    const fs=require('fs'),vm=require('vm'),assert=require('assert');
+    const source=fs.readFileSync(__path('DarkOneJSP3/jsplitter/05_bottom_controls.js'),'utf8');
+    let state=0,view=0,commit=0,reset=0,active=false;
+    const c=vm.createContext({include(){},fb:{ProfilePath:''},window:{GetProperty:(k,d)=>d,NotifyOthers(){}},
+        utils:{IsFile:()=>false,ReadTextFile:()=>''},DOJSP3:{colours:{bar:0xff222222,separator:0xff111111}}});
+    for(const f of ['jsplitter_protocols','view_bridge'])vm.runInContext(fs.readFileSync(__path('DarkOneJSP3/shared/'+f+'.js'),'utf8'),c);
+    vm.runInContext(source,c);
+    Object.assign(c,{syncBottomAreaCommitFile(){commit++;return active;},releasePendingThemeRelay(){},
+        syncViewCommandFile(){view++;},syncQuickSearchLayoutCommand(){},syncBottomAreaStateFile(){state++;},
+        syncResetCommandFile(){reset++;},syncThemeCommandFile(){},syncThemeCaptureQueryFile(){}});
+    function run(n){while(n--)c.pollRuntimeFiles({background:()=>true,count(){}});}
+    run(240);state=view=reset=commit=0;run(80);
+    assert.deepStrictEqual([commit,reset,view,state],[80,4,10,1]);
+    active=true;run(20);
+    assert.deepStrictEqual([commit,reset,view,state],[100,5,15,2]);
+});
+
+suite('Window command bridge, diagnostics dialog and sample health',function(){
+    const fs=require('fs'),vm=require('vm'),assert=require('assert');
+    let message='',data,closed=false,called='',missing=false;
+    const frame={Fullscreen:false,Maximize(){called='max';},Minimize(){called='min';},Restore(){called='restore';}};
+    const c=vm.createContext({fb:{ProfilePath:'',Version:'2.26.4',Window:frame,ShowPopupMessage(txt){message=txt;}},
+        window:{Repaint(){},Width:760,Height:490},console:{log(){}},gdi:{Font(){return {};}},
+        utils:{Version:'4.4.8',CheckComponent:()=>true,IsFile:p=>!(missing&&p.includes('album_notes.js')),
+            ReadTextFile:p=>fs.readFileSync(__path(p.replace(/\\/g,'/')),'utf8')}});
+    const src=f=>fs.readFileSync(__path('DarkOneJSP3/'+f+'.js'),'utf8');
+    const root=src('jsplitter/01_root');
+    vm.runInContext(src('shared/view_bridge')+src('jsplitter/diagnostics')+
+        root.slice(root.indexOf('function handleWindowCommand'),root.indexOf('function writeStartupControlState')),c);
+    const bridge=c.DarkOneViewBridge;
+    for(const key of ['fullscreen','restore','maximise','minimise','restore']){
+        const action=bridge.parse(bridge.serialise(bridge.commands[key],'a',100),101);
+        const command=bridge.parseNotification(bridge.serialiseNotification(action.command));
+        assert(c.handleWindowCommand(command));
+        assert.strictEqual(frame.Fullscreen,key==='fullscreen');
+    }
+    assert.strictEqual(called,'restore');
+    const health=c.darkOneInstallationChecks();
+    assert.strictEqual(health.filter(s=>s.startsWith('OK')).length,7);
+    missing=true;
+    const report=JSON.stringify({health:c.darkOneInstallationChecks(),system:{OS:'test'},panels:[],package:'test'});
+    c.utils.ShowScriptDialog=()=>{throw Error('Dialog already open');};
+    c.darkOneOpenDiagnostics(report,'diagnostics-health');
+    assert(message.includes('Missing')&&message.includes('album_notes.js'));
+    c.utils.ShowScriptDialog=(source,title,w,h,value)=>{data=value;return {closed:{then(){}}};};
+    c.darkOneOpenDiagnostics(report,'diagnostics-health');
+    assert.strictEqual(data.index,1);
+    c.window.Dialog={data,close(){closed=true;}};
+    vm.runInContext(src('jsplitter/diagnostics_dialog'),c);
+    c.on_paint({FillSolidRect(){},GdiDrawText(){}});
+    c.on_key_down(39);assert.strictEqual(c.selected,2);
+    c.on_key_down(27);assert(closed);
+});
