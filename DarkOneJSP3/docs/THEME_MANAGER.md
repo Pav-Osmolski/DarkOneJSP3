@@ -1,154 +1,63 @@
 # DarkOneJSP3 Theme Manager
 
-## Overview
+Open **TOOLS > Theme Manager** or select the **Theme** tab in the information panel. If neither is available, [add the optional page](#add-the-infostack-page).
 
-Theme Manager is an optional seventh InfoStack page, opened from **TOOLS > Theme Manager**. The updated bundled FCL includes this page. For an existing layout without it,
-add the panel manually using the steps below.
+## Try a theme
 
-## Add the InfoStack page
-
-Add a JScript Panel 3 instance as the seventh child of `DOJSP3.InfoStack` and
-set its exact Columns UI custom title to:
-
-```text
-DOJSP3.ThemeManager
-```
-
-Load this script into that panel:
-
-```text
-<profile>\DarkOneJSP3\jscript\DarkOneJSP3 - Theme Manager.txt
-```
-
-Reload the InfoStack splitter or restart foobar2000. The page announces itself
-to InfoStack after loading. Because JScript Panel 3-to-JSplitter notifications
-are not guaranteed during component startup, it also writes a short-lived
-presence beacon. InfoStack checks that beacon during bounded deferred retries,
-then resolves the child outside the notification callback. Selecting
-**TOOLS > Theme Manager** remains an authoritative guarded lookup.
-
-Normal six-child startup never probes for the optional title, draws a
-placeholder tab or waits for Theme Manager. Without either a current beacon or
-an availability reply, no startup lookup occurs. If the child is genuinely
-absent, TOOLS shows setup instructions and the rest of the interface remains
-usable.
-
-The page is labelled **Theme** in InfoStack menus. Availability and visibility
-are intentionally separate: an unavailable page is omitted from INFOSTACK and
-Tab settings, while an installed, resolved page appears in both. Use **Tab
-settings > Visible tabs > Theme** to show or hide only its horizontal tab.
-Hiding that tab does not disable the resolved page: **TOOLS > Theme Manager**
-and the optional INFOSTACK button can still open it without changing the saved
-visibility preference.
+1. To keep your current look, choose **Capture current**, check the status message and use **Save as** to give it a name.
+2. Select **Load** and choose **DarkOne v4 Revival**.
+3. Click **Apply** to see the changes in the player.
+4. To switch back, load your saved theme and click **Apply**. **Reset default** applies the factory theme, which may differ from your saved appearance.
 
 ## Theme operations
 
-- **Apply** previews the selected draft across every available DarkOneJSP3
-  panel and supported enhanced sample.
-- **Save** updates the selected personal JSON file. `Default.json` is protected,
-  so Save opens Save as when the factory theme is selected.
-- **Save as** creates a named personal theme.
-- **Rename** writes the renamed file first and removes the old file only after
-  the new write succeeds.
-- **Delete** requires confirmation. `Default.json` cannot be renamed or deleted.
-- **Capture current** reads DarkOneJSP3-owned appearance settings from every
-  available panel and merges them into the unsaved draft. It does not apply or
-  save the result automatically.
-- **Reset default** reloads and applies `Default.json` as the factory appearance.
+| Action | What happens |
+| --- | --- |
+| **Load** | Opens a saved theme for editing. Click **Apply** when you want to see it in the player. |
+| **Apply** | Changes the appearance of supported panels. Use **Save** separately to keep your edits in the file. |
+| **Capture current** | Copies the current appearance into your draft. Check for conflicts or missing panel replies before saving. |
+| **Save as** | Creates a personal theme under `<profile>\DarkOneJSP3\themes\`. Use this to keep the original. |
+| **Save** | Updates the selected file. When **Default** is selected, this opens **Save as**. |
+| **Rename** | Writes the new file before removing the old one. |
+| **Delete** | Asks for confirmation. You cannot rename or delete `Default.json`. |
+| **Reset default** | Loads and applies the protected `Default.json`. |
 
-Save as commits its new name only after the JSON write succeeds. Apply uses the
-draft as it was when Apply was clicked; subsequent edits cannot change an
-in-flight request. Capture current waits until Apply completes so it cannot
-collect an intermediate mixture of panel settings. Apply uses the
-validated command file as its reliable cross-component transport. Theme Manager
-writes the theme request, bottom commit and canonical state, then waits for
-Bottom Controls to stage the matching JSplitter work and acknowledge an
-attainable absolute apply time. Only then does it stage the JScript-owned values
-and release both host domains at that boundary. A 750 ms bounded fallback keeps
-Apply usable if Bottom Controls is absent or unresponsive.
+**What stays separate?** Set the spectrum and waveform options in their [component preferences](INSTALLATION.md#enhanced-spectrum-analyser-component-preferences). Theme Manager saves the appearance settings that DarkOneJSP3 controls.
 
-Each bottom panel now commits its theme and background through one timer.
-The stage prepares properties without repainting; the commit refreshes live
-caches once. Colour-only changes avoid rebuilding control geometry and the
-volume knob. Quick Search uses the commit's parent colour and retains its
-current query and user data.
+## Add the InfoStack page
 
-The wider theme broadcast waits for paint-callback receipts from the four
-JScript bottom panels and the Bottom Controls backing. This gives their paints
-an opportunity to complete before other panels reload. An unchanged backing
-acknowledges completion without requesting another paint. Missing receipts
-release the wider broadcast after 1.5 seconds; the JSplitter relay also has an
-independent 2-second recovery path. The status line reports fallback use.
+The included FCL already has Theme Manager. For a layout with only six information pages, add a seventh JScript Panel 3 child under `DOJSP3.InfoStack`.
 
-These receipts confirm script callbacks, not Windows compositor presentation.
-Perfect frame synchronisation still requires native testing. Repeated identical
-requests preserve any pending cache refresh, and obsolete receipts cannot
-release a newer request. The final normal Apply avoids an extra repaint after
-a completed stage.
-A failed commit or canonical-state write cancels the matching theme command.
+| Field | Value |
+| --- | --- |
+| Columns UI custom title | `DOJSP3.ThemeManager` |
+| Script | `<profile>\DarkOneJSP3\jscript\DarkOneJSP3 - Theme Manager.txt` |
 
-For timing diagnosis, set `DARKONEJSP3.THEME.DEBUG.TIMING` to `true` in the
-participating panels' properties, including the Bottom Controls JSplitter.
-The foobar2000 console then logs the request ID, role and timestamps for
-property preparation, commit and paint callback (or unchanged backing).
-Disable the property after recording a test. Logging is off by default.
+Restart foobar2000. If **TOOLS > Theme Manager** opens the page but the tab is missing, right-click the InfoStack tab strip and select **Tab settings > Visible tabs > Theme**. You can hide the tab and still open the page from **TOOLS** or **INFOSTACK**.
 
-Capture current uses a bounded request/response pass across the loaded JScript
-Panel 3 and JSplitter roles. Because the two hosts have separate notification
-domains, it combines direct JScript Panel responses with a short-lived
-file-backed JSplitter query/response bridge coordinated by Bottom Controls.
-Unique values update the draft, including live properties omitted from a
-manually trimmed JSON file. When several panels map to one shared theme field
-but currently disagree, that field is left unchanged and the status line
-reports the conflict; response order can therefore never silently decide the
-result. A missing core JSplitter response is also reported, so a stale draft
-value cannot masquerade as a successful capture. Use Save or Save as after
-reviewing the captured draft.
+If **TOOLS** shows setup instructions, check the [panel title and parent](LAYOUT_AND_PANEL_MAP.md). The other six pages work without Theme Manager.
 
-InfoStack availability is not a captured theme setting. **Theme tab visible**
-is read only from the saved `DarkOneJSP3.InfoStack.Tab.ThemeManager.Visible`
-property. Merely finding the `DOJSP3.ThemeManager` child does not turn the
-horizontal tab on. Applying a theme refreshes InfoStack appearance in place;
-it does not reload the controller, discard the resolved child or write a false
-availability value to `darkonejsp3.infostack-menu-state.json`.
+## Supported reader variants
 
-Theme files are stored in:
+Album Notes and Last.fm Bio support Theme Manager with or without images.
+The legacy `Allmusic Review.txt` entry retains its Album Notes behaviour;
+`Allmusic Review + Album Art.txt` uses the AllMusic provider with the shared
+page colours, wallpaper and configurable artwork presentation.
 
-```text
-<profile>\DarkOneJSP3\themes\
-```
+Artwork controls are hidden when the responding reader panels are text-only.
+They remain available when any responding reader supports artwork. The manager
+refreshes this detection every five seconds. With no replies, it keeps the
+controls available for compatibility with older saved entries. Hidden settings
+remain in the draft and saved theme. Text-only readers do not apply or capture
+image settings.
 
-## JSON format
+## Manager interface
 
-Files are UTF-8, indented JSON with descriptive groups for palette,
-typography, controls, bottom area, InfoStack, information pages, playlists,
-artwork and layout. Colours use `#AARRGGBB`; `#RRGGBB` is also accepted when a
-file is edited manually.
+For larger text and controls, open **Manager**. Set **Font size (0 = automatic)** to `0` and increase **Automatic base scale (%)**. A scale of 100% uses a 12 px base. The range is 50–200%. A fixed size of 8–24 px overrides the automatic scale.
 
-The sixth **Manager** category controls this interface itself:
+For button shape, open **Controls > Button roundness (%)**. Choose Automatic, Square (0%), Subtle (20%), Classic DarkOne (33%), Rounded (60%), Maximum/pill (100%) or a custom percentage. Automatic follows the button style.
 
-- **Font size (0 = automatic)** sets a fixed base size from 8–24 px; zero uses
-  automatic scaling.
-- **Automatic base scale (%)** scales the normal 12 px base from 50–200% when
-  no fixed size is set.
-
-Font resources, spacing, row heights, controls, hit targets and scroll steps
-update together so larger text does not overflow fixed geometry. These values
-are stored descriptively under `appearance.manager` in each theme.
-
-Button fills and outlines share the same scaled corner radius. Colour fields
-keep their hexadecimal value immediately to the left of a right-anchored
-preview swatch; the value, gap and swatch are calculated as one unit so their
-order and spacing remain stable throughout the 50–200% scale range.
-
-The Controls category exposes **Button roundness (%)** using the same presets
-as **TOOLS > Buttons > Button roundness**: Automatic, Square (0%), Subtle (20%),
-Classic DarkOne (33%), Rounded (60%), Maximum/pill (100%) and a custom 0–100%
-entry. Automatic follows the selected button style and is stored as `-1` in
-JSON for compatibility, but Theme Manager displays the descriptive word rather
-than exposing that sentinel.
-
-### Panel-specific colours
+## Panel-specific colours
 
 The **Colours** category keeps the general palette and adds independent panel
 settings:
@@ -173,47 +82,7 @@ respective mode selectors. **Quick Search fixed font size (0 = auto)** and
 properties. The InfoStack category calls its equivalents **Fixed tab font size
 (0 = auto)** and **Tab automatic base scale (%)** because those values affect
 only the tab strip. These and the playlist fields use dedicated JSON paths, so
-Capture current cannot confuse independent panel values. Themes from earlier
-Earlier development builds that omit the new paths still read their former shared-palette
-and shared-font-scale values during Apply; the next Capture current writes the
-dedicated form.
-
-The required header is:
-
-```json
-{
-  "format": "DarkOneJSP3 Theme",
-  "formatVersion": 1,
-  "name": "My Theme",
-  "appearance": {}
-}
-```
-
-Start by copying `Default.json`. Unknown fields are preserved when the file is
-loaded and saved, but are never applied. Known numeric values are clamped to
-safe ranges, unsupported format versions are rejected, and theme data is never
-evaluated as JavaScript.
-
-## Cross-panel behaviour
-
-JScript Panel 3 and JSplitter have separate notification domains. Theme Manager
-applies immediately to other JScript panels and writes a short-lived validated
-command under `js_data`. Bottom Controls consumes it, applies its own settings,
-rebroadcasts the theme to the six JSplitter controllers and removes the command.
-Expired, malformed and duplicate commands are ignored.
-
-Capture uses the reverse of that transport: Theme Manager writes a short-lived
-query, Bottom Controls gathers first responses from the JSplitter roles and
-writes one request-bound response bundle, and Theme Manager imports then removes
-only files matching its active request. Both transports use exact role/path
-allow-lists, normalise values through the forward-apply rules and reject stale,
-oversized, mismatched or duplicate data.
-
-Native-component preferences that DarkOneJSP3 does not own—such as Enhanced
-Spectrum Analyser visualisation settings and Waveform Minibar renderer options—
-remain under those components' own menus. Theme Manager changes only explicit
-DarkOneJSP3-owned appearance properties. Capture current follows the same
-allow-list and cannot import those native-component preferences.
+Capture current cannot confuse independent panel values.
 
 ## Theme details and included presets
 
@@ -228,34 +97,45 @@ The supplied presets are `Default.json` (display name **Default**) and
 and embedded names are preserved as supplied. **Reset default** still loads
 `Default.json`.
 
+## When a change seems to be missing
+
+- **The file changed but the player looks the same.** Load the file and click **Apply**.
+- **A captured setting kept its old value.** Check the status line. When panels disagree on a shared value, capture leaves it unchanged. Align their settings and capture again.
+- **The background colour seems to have no effect.** Check whether Dynamic colours, an image background or wallpaper is covering it. See [page colours](CONFIGURATION_GUIDE.md#colours).
+- **A setting for images is missing.** Check the [reader variants](#supported-reader-variants) and the script loaded in each panel.
+
 ## Information-page refresh
 
-Theme Apply refreshes page colours in place for Album Notes + Album Art,
-Properties, Last.fm Artist Info + User Info, Queue Viewer and Last.fm Bio +
-Images. Colour-only changes retain loaded text, artwork, scroll position and
-queue selection. Wallpaper is reloaded only when its settings change; combined
-artwork layouts resize when visibility or ratio changes. Failed live refreshes
-retain the reload fallback. This does not make a guarantee about native frame
-presentation or eliminate all possible UI stalls.
+Changing colours normally preserves loaded text, artwork, scroll position and queue selection. The panel reloads wallpaper when its settings change and adjusts the image area when you change its visibility or size. If a panel cannot update in place, it reloads.
 
-These handlers are shared imports, including the Queue Viewer compatibility
-path for saved wrappers. Update the supplied files with foobar2000 closed and
-restart; replacing the FCL is not required for this improvement.
+To check a theme across both readers, open a biography and album notes after applying it. If the text updates but images are missing, check the [image layout options](ENHANCED_SAMPLES.md#show-or-hide-artwork).
 
-## Supported reader variants
+## JSON format
 
-Album Notes and Last.fm Bio support Theme Manager with or without images.
-The legacy `Allmusic Review.txt` entry retains its Album Notes behaviour;
-`Allmusic Review + Album Art.txt` uses the AllMusic provider with the shared
-page colours, wallpaper and configurable artwork presentation.
+Themes use UTF-8 indented JSON grouped into palette, typography, controls,
+bottom area, InfoStack, pages, playlists, artwork and layout. Colours use
+`#AARRGGBB`; manually entered `#RRGGBB` values are also accepted.
 
-Artwork controls are hidden when the responding reader panels are text-only.
-They remain available when any responding reader supports artwork. The manager
-refreshes this detection every five seconds. With no replies, it keeps the
-controls available for compatibility with older saved entries. Hidden settings
-remain in the draft and saved theme. Text-only readers do not apply or capture
-image settings.
+```json
+{
+  "format": "DarkOneJSP3 Theme",
+  "formatVersion": 1,
+  "name": "My Theme",
+  "appearance": {}
+}
+```
 
-Reload the Theme Manager and both AllMusic entry scripts after updating.
-Existing Album Notes and Last.fm Bio entries use the updated shared helpers.
-No FCL re-import is needed.
+Unknown fields are preserved but never applied. Only explicit DarkOneJSP3
+appearance properties are allow-listed, numeric values are clamped, malformed
+or expired bridge commands are ignored, and JSON content is never evaluated as
+JavaScript. Capture responses are additionally restricted to the exact theme
+paths owned by their declared role, normalised through the same rules used by
+Apply, size-limited and accepted once per request.
+
+## Cross-panel behaviour
+
+JScript Panel 3 and JSplitter handle notifications separately. Theme Manager uses short-lived files in `js_data` to exchange requests with Bottom Controls. During **Apply**, the panels coordinate their updates so the lower controls change together. During **Capture current**, each panel reports only its own settings. The status line flags missing replies and conflicts.
+
+For timing problems, set `DARKONEJSP3.THEME.DEBUG.TIMING` to `true` in the affected panels and the Bottom Controls JSplitter. Reproduce the problem, copy the relevant lines from **View > Console**, then disable logging. The timestamps cover script callbacks. Windows may display the resulting frame later.
+
+[Appearance settings](CONFIGURATION_GUIDE.md#theme-manager) · [Troubleshooting](TROUBLESHOOTING.md)

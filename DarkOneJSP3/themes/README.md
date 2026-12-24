@@ -1,8 +1,23 @@
 # DarkOneJSP3 themes
 
-Theme files are UTF-8 JSON documents. `Default.json` is the protected factory
-theme used by **Reset to Default**. Create personal themes through TOOLS > Theme
-Manager; do not rename or delete `Default.json`.
+This folder holds the themes listed under **TOOLS > Theme Manager > Load**.
+
+| File | Purpose |
+| --- | --- |
+| `Default.json` | Protected factory appearance used by **Reset default**. Keep its name and contents intact. |
+| `DarkOne v4 Revival.json` | An alternative preset. Use **Save as** to customise your own copy. |
+
+## Save a personal theme
+
+1. Open **TOOLS > Theme Manager**. Choose **Capture current** to start from your current appearance, or **Load** to start from a file.
+2. Edit the draft and select **Apply** to see the result.
+3. Choose **Save as** and give your theme a unique name. Back up personal JSON files before upgrading.
+
+See the [Theme Manager guide](../docs/THEME_MANAGER.md) for supported settings, panel detection and troubleshooting.
+
+## Editing JSON
+
+Use UTF-8 and keep a backup before editing a file manually.
 
 Colours use `#AARRGGBB` (alpha, red, green, blue), for example `#FF298FCC`.
 Mode values deliberately match the choices shown by each panel's existing

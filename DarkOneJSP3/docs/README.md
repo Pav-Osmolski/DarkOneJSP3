@@ -1,8 +1,30 @@
-# DarkOneJSP3 v1.4.0
+# DarkOneJSP3 v1.4.1
 
-DarkOneJSP3 is an unofficial x64 continuation of the final DarkOne2021
-JScript Panel 2.8.8 build. It preserves the DarkOne layout and visual identity while replacing the
-legacy Panel Stack Splitter architecture with JSplitter and JScript Panel 3.
+DarkOneJSP3 brings the DarkOne2021 layout to foobar2000 v2 x64. Columns UI holds the layout, JSplitter arranges the panels and JScript Panel 3 runs the scripts inside them.
+
+## Documentation map
+
+| I want to… | Start here |
+| --- | --- |
+| Install DarkOneJSP3 for the first time | [Install the components and theme](INSTALLATION.md) |
+| Update a working setup | [Upgrade without rebuilding your layout](INSTALLATION.md#6-upgrading-and-hotfixes) |
+| Fix blank panels, missing icons or script errors | [Find the symptom](TROUBLESHOOTING.md) |
+| Change the colours or save my own preset | [Use Theme Manager](THEME_MANAGER.md) |
+| Find a setting or add a TOOLS button | [Find the right menu](CONFIGURATION_GUIDE.md#menu-notation) |
+| Set up the panels manually | [Match panel titles and scripts](LAYOUT_AND_PANEL_MAP.md) |
+| Use an enhanced sample in a different theme | [Install standalone samples](ENHANCED_SAMPLES.md) |
+| Move from DarkOne2021 | [Plan the migration](MIGRATION_REFERENCE.md) |
+| See what changed | [Read the release history](CHANGELOG.md) |
+
+## Quick start
+
+1. Back up your profile and export your Columns UI layout.
+2. Install the [required components](#supported-environment). Restart foobar2000 and check **Preferences > Components**.
+3. Close the player. Merge both folders from the [full package](https://github.com/Pav-Osmolski/DarkOneJSP3/releases/latest) into the active profile. Allow the enhanced samples and helpers to replace their stock copies.
+4. Start foobar2000. For a new setup, [import the supplied layout or build it manually](INSTALLATION.md#4-building-or-restoring-the-columns-ui-layout).
+5. Open **View > Console**. If a panel reports an error, [check the first message](TROUBLESHOOTING.md#1-before-troubleshooting).
+
+[Watch the installation video](https://www.youtube.com/watch?v=evxQxIQNOq8)
 
 ## Supported environment
 
@@ -10,49 +32,11 @@ legacy Panel Stack Splitter architecture with JSplitter and JScript Panel 3.
 - [Columns UI](https://www.foobar2000.org/components/view/foo_ui_columns)
 - [JScript Panel 3.8.5](https://hydrogenaudio.org/index.php/topic,110516.msg1067716.html#msg1067716)
 - [JSplitter 4.4.8 or later](https://github.com/dima-lur/jsplitter/releases)
-- [Enhanced Spectrum Analyser v1.9.2.0](https://hydrogenaudio.org/index.php/topic,116014.msg1026710.html#msg1026710) | [Enhanced build patcher](https://github.com/Pav-Osmolski/foo_enhanced_spectrum_analyzer/releases/)
+- [Enhanced Spectrum Analyser v1.9.2.0](https://hydrogenaudio.org/index.php/topic,116014.msg1026710.html#msg1026710)
+  - Optional [Enhanced build patcher](https://github.com/Pav-Osmolski/foo_enhanced_spectrum_analyzer/releases/)
 - [Waveform Minibar (mod) 1.2.69-patched](https://github.com/Pav-Osmolski/foo_wave_minibar_mod-patched/releases)
 
-The Enhanced build patcher is an optional update to Enhanced Spectrum Analyser;
-the original v1.9.2.0 remains a supported option. Follow the instructions on the
-patcher release page if you choose to use it.
-
-## Documentation map
-
-- [README.md](README.md) — Project overview, supported environment and documentation index.
-- [INSTALLATION.md](INSTALLATION.md) — Fresh installation, upgrades, manual layout setup, checks and rollback.
-- [LAYOUT_AND_PANEL_MAP.md](LAYOUT_AND_PANEL_MAP.md) — Exact Columns UI hierarchy, `DOJSP3.*` titles and script assignments.
-- [CONFIGURATION_GUIDE.md](CONFIGURATION_GUIDE.md) — Complete context-menu map, panel settings, defaults and persistent properties.
-- [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — Topic-based fixes for startup, layout, display, waveform, playlists, queue and online metadata providers.
-- [MIGRATION_REFERENCE.md](MIGRATION_REFERENCE.md) — Architectural reference for moving from DarkOne2021/PSS to DarkOneJSP3.
-- [CHANGELOG.md](CHANGELOG.md) — Complete release history. Release notes are maintained here only.
-- [CREDITS.md](CREDITS.md) — Project attribution and third-party acknowledgements.
-- [VALIDATION_REPORT.md](VALIDATION_REPORT.md) — Scope and reproducible checks for the current release.
-- [ENHANCED_SAMPLES.md](ENHANCED_SAMPLES.md) — Standalone use, compatibility guarantees and integration details for the upgraded JScript Panel sample tree.
-- [THEME_MANAGER.md](THEME_MANAGER.md) — setup, JSON format, operations and cross-panel application.
-
-## Quick start
-
-1. Back up the foobar2000 profile and Columns UI layout.
-2. Follow [INSTALLATION.md](INSTALLATION.md).
-3. Verify every custom title against [LAYOUT_AND_PANEL_MAP.md](LAYOUT_AND_PANEL_MAP.md).
-4. Open [CONFIGURATION_GUIDE.md](CONFIGURATION_GUIDE.md) for theme and panel options.
-5. Configure an optional TOOLS button with the internal command
-   DarkOneJSP3/Tools/Menu for the shared DarkOne Tools popup.
-6. Check the foobar2000 console and [TROUBLESHOOTING.md](TROUBLESHOOTING.md) if anything is missing.
-
-## Important project policies
-
-- DOJSP3.AlbumNotes is the required fourth InfoStack child title.
-- DOJSP3.ThemeManager is the optional seventh InfoStack child.
-- Manual construction from [LAYOUT_AND_PANEL_MAP.md](LAYOUT_AND_PANEL_MAP.md) is the recommended setup.
-  An optional maintainer-exported FCL is supplied in DarkOneJSP3\fcl, but it
-  is never required, patched or generated by project tooling. It contains one
-  `DarkOneJSP3` layout with the scripted Queue Viewer and scripted Quick Search.
-- Hotfix archives include every changed documentation file together with the
-  relevant runtime, metadata and validation files.
-- [CHANGELOG.md](CHANGELOG.md) is the sole release-history document. [README.md](README.md) intentionally
-  contains no version-by-version changelog.
+Install the x64 components separately. The original Enhanced Spectrum Analyser works without the patcher.
 
 ## Project folders
 
@@ -72,92 +56,8 @@ user-components-x64\foo_jscript_panel3\samples\
   Standalone enhanced JScript Panel 3 sample tree used by DarkOneJSP3.
 ```
 
-## Current highlights
-
-- JS Playlist caches visible-row selection and playback state, reuses row objects
-  during sequential scrolling and caches resolved column geometry.
-- Dot Matrix values render directly from cached sprite bitmaps; control-panel
-  resize callbacks reuse button/knob objects, and InfoStack reuses its resolved
-  render model and unchanged fonts.
-- The scripted JScript Panel 3 Quick Search provides responsive sizing,
-  history/favourites, multiple search/result modes, protected reusable Standard
-  results playlists and configurable text, background and border colours.
-- Optional LAYOUT and SPECTRUM buttons can cycle between the three-column,
-  ArtSpectrum/Playlist, Playlist-priority InfoStack/Playlist and expanded
-  InfoStack/Playlist views and toggle the Spectrum panel without rebuilding the
-  Columns UI hierarchy.
-- An optional TOOLS button is the sole DarkOne Tools launcher. It owns the
-  popup locally in the invoking control panel and exposes the shared Button
-  style, depth and roundness controls for both left and right panels.
-- The recommended DarkOneJSP3 Queue Viewer uses a direct, writable JSplitter
-  playback-queue bridge, avoiding playlist-wide discovery scans and restoring
-  remove, multi-remove, clear, reorder and queue-preserving skip-to-track
-  controls. Double-click skips to the chosen queued track without discarding
-  later entries. The standalone sample stays
-  read-only and retains bounded fallback scans with early completion when
-  %queue_total% is known, while Album Art creates blurred backgrounds only when
-  a blur-using layout actually paints.
-- Configurable InfoStack tabs, titles, responsive font scaling, background and
-  inactive-tab colour, including an explicit Columns UI global background mode.
-- Optional Theme Manager page with readable JSON load/save, naming, rename,
-  delete, protected factory reset and coordinated cross-panel application.
-- Biography, Last.fm, Album Notes, Queue and Properties expose a consistent
-  Colours menu with optional artwork-derived Dynamic colours plus independent
-  page-background and text choices. Queue also exposes Selected background.
-- Optional Last.fm Bio + Images and Album Notes + Album Art compositions add
-  collapsible foreground artwork, independent blurred image backgrounds and
-  configurable solid or sunken borders while retaining the shared page controls.
-- Scrollable text panels apply a small linear alpha fade only at edges with an
-  active up/down arrow, preventing hard-cut partial lines while leaving the
-  scroll controls themselves fully opaque.
-- Shared customisable colour for the two upper Album Art/Spectrum divider
-  strips, including both DarkOne greys and the Columns UI global background,
-  with Black preserved as the default and lower dividers unchanged.
-- Automatic waveform-host background follows the shared Bottom area background
-  by default, with transparent, black, both DarkOne greys, Columns UI global
-  and custom fixed choices still available.
-- Waveform Minibar 1.2.69-patched combines the existing JSplitter pseudo-
-  transparency host opt-in with immediate event-driven ancestor repaint
-  detection. Live solid and gradient background changes no longer require
-  waveform interaction, resizing or DarkOneJSP3-specific plugin messages.
-- The patched component also prevents unrelated host repaints from covering the
-  native waveform child, retains the last completed composite during temporary
-  renderer fallback and adds persistent cached-raster anti-aliasing plus
-  25, 30, 50, 60, 100, 120 and 144 FPS choices.
-- One synchronised bottom-area background setting controls the left controls,
-  right controls, centre display and Bottom Controls backing; Transparent /
-  inherit parent resolves uniformly to DarkOne dark grey (#181818), while a
-  second shared setting controls both lower side-divider strips and a default-on
-  toggle can hide or restore them without discarding their selected colour. An
-  independent Flat/Soft depth setting controls an in-place four-row top edge:
-  black, #0F0F0F and two rows derived 20% brighter from the chosen background.
-  An optional vertical gradient darkens that background by 30%. Nested panel
-  surfaces use matching gradient coordinates, so the colour remains continuous.
-- Default, Columns UI selected-item or custom display accent shared by Plain
-  Font and Dot Matrix modes.
-- The volume knob's inactive indicator fill is independently configurable from
-  its fixed blue drag and red mute feedback colours.
-- Root-owned startup transition defaults to Off, with optional Black reveal
-  and Staged reveal modes controlled from TOOLS > Startup.
-- Consolidated Album Notes with configurable providers, caching, diagnostics,
-  same-album provider reactivation and MusicBrainz Releases and Links views.
-- Demand-driven playlist rendering, cached title formatting, Direct2D bitmap
-  reuse, playlist-manager filtering and optional row shading.
-- The scripted Queue Viewer is the supported DOJSP3.Queue implementation and
-  provides the complete project queue-editing interface.
-- Standalone enhanced JScript Panel samples with component-local helpers,
-  preserved legacy imports and no project-folder runtime dependency.
-- Coordinated per-panel factory defaults for DarkOneJSP3-managed settings,
-  including enhanced playlist refresh and scrolling options, without deleting
-  provider cache files or unrelated upstream sample customisation.
-- Exact-title JSplitter controllers with cached child lookups and persistent
-  user settings.
-- Shared declarative colour menus preserve established saved modes while
-  keeping JSplitter and JScript Panel picker behaviour consistent.
-- Focused InfoStack colour and bridge helpers keep layout, painting and tab
-  interaction in the controller while isolating menu state and protocol plumbing.
-
 ## Recovery
 
-Use DarkOne Tools > Reset DarkOneJSP3 to restore one panel or the complete theme
-to its built-in property defaults without deleting provider caches.
+If a component update restores the stock scripts, close foobar2000 and merge both folders again. If you need to undo a change, [restore your backup](INSTALLATION.md#7-rollback).
+
+For contributors, see the [validation report](VALIDATION_REPORT.md) and [credits and licences](CREDITS.md).

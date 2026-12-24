@@ -1,5 +1,9 @@
 # DarkOneJSP3 Changelog
 
+See the [upgrade steps](INSTALLATION.md#6-upgrading-and-hotfixes) before replacing files. For a list of published packages, visit [GitHub Releases](https://github.com/Pav-Osmolski/DarkOneJSP3/releases).
+
+[Window resizing](#v141---window-resizing-and-performance-statistics) · [Layout and diagnostics](#v140---layout-diagnostics-and-window-controls) · [JSplitter controllers](#v130---jsplitter-controller-improvements) · [Last.fm image browsing](#v124---smoother-lastfm-image-browsing)
+
 ## v1.4.1 - Window resizing and performance statistics
 
 - JS Playlist skips closed settings pages and the playlist flyout during

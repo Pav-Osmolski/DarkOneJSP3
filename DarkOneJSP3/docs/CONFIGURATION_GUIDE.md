@@ -1,8 +1,16 @@
 # DarkOneJSP3 Configuration Guide
 
-This guide maps the user-facing DarkOneJSP3 menus and settings in the
-supported layout. Native component menus can contain additional component-owned
-commands; those are identified where they are outside DarkOneJSP3's control.
+**Looking for a setting?** Start with [where to right-click](#menu-notation). For a saved colour scheme, go to [Theme Manager](THEME_MANAGER.md). If you have a script error, see [Troubleshooting](TROUBLESHOOTING.md).
+
+| Common task | Open |
+| --- | --- |
+| Add a TOOLS button | [Opening the menus](#opening-the-menus) |
+| Change the startup transition | [Startup](#startup) |
+| Show or hide a tab | [Tab settings](#tab-settings) |
+| Adjust playlist scrolling | [Playlist Manager](#5-playlist-manager) or [JS Playlist](#6-main-js-playlist) |
+| Change a reader’s background | [Colours](#colours) or [Background Wallpaper](#background-wallpaper) |
+| Investigate a slow panel | [Controller diagnostics](#controller-diagnostics) |
+| Restore defaults | [Reset options](#13-resetting-darkonejsp3) |
 
 ## Contents
 
@@ -24,22 +32,27 @@ commands; those are identified where they are outside DarkOneJSP3's control.
 
 ## Menu notation
 
-A path such as TOOLS > Startup means click the named optional button, then open
-the listed submenu.
+**TOOLS > Startup** means click the **TOOLS** button and select **Startup**. A right-click opens a different menu depending on where you click.
 
-The exact place clicked matters in several panels:
-- Playlist Manager: right-click a playlist row for playlist operations; right-
-  click empty space or the scrollbar for appearance and scrolling settings.
-- Main JS Playlist: right-click a track or empty playlist area for the main
-  context menu; right-click the header bar for Groups, Columns and Double Track
-  Line.
-- Biography, Last.fm, Album Notes and Properties: right-click empty content
-  space to open the panel-specific menu followed by shared page controls.
-- Waveform: right-click the narrow JSplitter host/spacer for DarkOneJSP3 host
-  settings; right-click inside Waveform Minibar for that native component's own
-  menu.
+| Right-click here | To change |
+| --- | --- |
+| A playlist name in Playlist Manager | Actions for that playlist |
+| Empty space or the scrollbar in Playlist Manager | Appearance and scrolling |
+| A track or empty area in JS Playlist | Track actions and Panel Settings |
+| JS Playlist header | Groups, Columns and Double Track Line |
+| Empty space in Biography, Last.fm, Album Notes or Properties | Reader options and shared page controls |
+| InfoStack tab strip | Tab names, visibility and sizing |
+| A lower control panel, away from the volume knob | Optional buttons |
+| Volume knob | Volume settings |
+| Centre display | Display Style and Display accent colour |
+| Narrow strip around the waveform | DarkOneJSP3 waveform host settings |
+| Waveform itself | Native Waveform Minibar menu |
+
+Native components can add commands of their own. If a setting is missing, check the click location first.
 
 ## 1. Menu conventions and shared page controls
+
+[Colours](#colours) · [Wallpaper](#background-wallpaper) · [Images](#combined-image-layouts) · [Track selection](#selection-mode)
 
 ### Shared JScript Panel page controls
 
@@ -48,11 +61,7 @@ panel-specific commands.
 
 ### Font size
 
-Available when the panel contains text, list or display objects:
-- 10
-- 12
-- 14
-- 16
+For text, list and display panels, choose **10**, **12**, **14** or **16**.
 
 ### Colours
 
@@ -69,7 +78,8 @@ discarded while Dynamic is active.
 
 #### Page background
 
-Choices:
+**Choices**
+
 - Transparent / inherit parent
 - Black
 - DarkOne grey: RGB 32, 32, 32
@@ -86,7 +96,8 @@ global background follows the active Columns UI background colour.
 
 #### Text
 
-Choices:
+**Choices**
+
 - Default: follows the active Columns UI or Default UI text colour
 - Custom: reapplies the remembered custom value
 - Set custom colour...
@@ -95,7 +106,8 @@ Choices:
 
 Available only in the recommended scripted Queue Viewer.
 
-Choices:
+**Choices**
+
 - Default: preserves the original translucent selection highlight
 - Custom: uses the remembered opaque selection colour
 - Set custom colour...
@@ -110,7 +122,8 @@ Available on Biography, Last.fm Biography, Album Notes, Properties, the two
 combined image layouts and the recommended scripted Queue Viewer. Each panel
 instance stores its wallpaper independently.
 
-Choices:
+**Choices**
+
 - None (default)
 - Front cover of playing track
 - Custom image
@@ -200,33 +213,34 @@ menus documented here.
 Album Art uses a related but separate Background colour menu because it is a
 generic image panel rather than an InfoStack text page. See section 3.
 
+[Back to contents](#contents)
+
 ## 2. DarkOne Tools and control panels
+
+[Buttons](#optional-buttons) · [Volume](#volume-knob) · [Themes](#theme-manager) · [Bottom area](#appearance) · [Startup](#startup) · [Diagnostics](#controller-diagnostics) · [Window](#window-controls)
 
 ### Opening the menus
 
-DarkOne Tools opens only from an optional control-panel button configured as:
+**TOOLS** is an optional button. If you already see it, click it to open the menu directly below the button.
 
-- Name: `TOOLS`
-- Command: `DarkOneJSP3/Tools/Menu`
-- Command style: `0` initially; the first successful use caches internal style 4
+1. Right-click either bottom control panel away from the volume knob.
+2. Open **Optional buttons > Edit buttons** and choose an available slot.
+3. Set the name to `TOOLS` and the command to `DarkOneJSP3/Tools/Menu`.
+4. Leave the command style at `0` for automatic detection. Make sure the button is checked in **Optional buttons**.
+5. Click **TOOLS**. The panel remembers the internal command type after the first successful use.
 
-The popup is owned locally by whichever control panel contains the button and
-opens directly beneath it. Right-click either control panel for its own Optional
-buttons configuration. Right-click the centre display for Display Style and
-Display accent colour only.
-
-On the right control panel, right-click directly on the volume knob to open the
-volume menu instead of the general control-panel menu.
+To change the knob itself, right-click the knob. Right-click the centre display for **Display Style** and **Display accent colour**.
 
 ### Optional buttons
 
-Menu path: either control panel > Optional buttons
+**Menu** — either control panel > Optional buttons
 
 The submenu lists every optional button for that panel. Checked entries are
 visible. The left panel provides eight optional buttons; the right panel
 provides ten.
 
-Additional commands:
+**Additional commands**
+
 - Edit buttons: configure command paths and display labels.
 - Re-detect command types: clears remembered command classifications so they
   are detected again on the next click.
@@ -269,20 +283,23 @@ Appearance reset restores the InfoStack tab strip.
 Shared button appearance is available from DarkOne Tools > Buttons. These
 settings update both control panels regardless of which panel contains TOOLS.
 
-Button style
+**Button style**
+
 - Standard
 - Thick
 - Round
 - Round (Alt)
 - Round (Alt + Narrow)
 
-Button depth
+**Button depth**
+
 - Flat
 - Soft
 - Medium
 - Strong
 
-Button roundness (%)
+**Button roundness (%)**
+
 - Automatic / follow button style
 - Square (0%)
 - Subtle (20%)
@@ -296,7 +313,8 @@ current button size. Presets that intentionally use ellipses remain elliptical.
 
 ### Volume knob
 
-Right-click the volume knob for:
+**Right-click the volume knob for**
+
 - Up
 - Down
 - Volume Mute
@@ -310,7 +328,8 @@ Right-click the volume knob for:
 - Set to -21 db
 - Knob indicator colour
 
-Knob indicator colour provides:
+**Knob indicator colour provides**
+
 - Default: restores the original #404040 indicator
 - Custom: reapplies the remembered custom colour
 - Set custom colour...
@@ -326,7 +345,8 @@ The mouse wheel adjusts volume when the pointer is over the knob.
 
 Controls the visual refresh cadence used while dragging the knob.
 
-Choices:
+**Choices**
+
 - Automatic (default)
 - 8 ms
 - 10 ms
@@ -355,7 +375,7 @@ and [Window controls](#window-controls) to enter or leave fullscreen.
 
 ### Theme Manager
 
-Menu path: **TOOLS > Theme Manager**
+**Menu** — **TOOLS > Theme Manager**
 
 Theme Manager brings supported DarkOneJSP3 appearance settings together in one
 place. Use it to customise the layout's appearance, save a personal theme or
@@ -422,7 +442,8 @@ That guide also covers the JSON format and advanced troubleshooting.
 
 ### Appearance
 
-Bottom area background
+**Bottom area background**
+
 - Transparent / inherit parent
 - Black
 - DarkOne grey (default)
@@ -440,7 +461,8 @@ and JSplitter child windows expose different component backings. Columns UI mode
 follows the current Columns UI global background and updates when the UI colour
 changes.
 
-Bottom area side divider colour
+**Bottom area side divider colour**
+
 - Transparent / inherit background
 - Black
 - DarkOne grey
@@ -454,7 +476,8 @@ leaves the selected bottom-area background visible in their place. Quick Search
 has independent frame and normal/error background settings and is not affected
 by this divider-colour setting.
 
-Bottom area depth
+**Bottom area depth**
+
 - Flat (default)
 - Soft
 
@@ -465,7 +488,8 @@ with RGB channels clamped at 255. All four rows are painted inside the panel, so
 positions and heights do not change. Depth is independent of the gradient: Soft
 remains visible with either a solid or gradient background.
 
-Background linear gradient
+**Background linear gradient**
+
 - Disabled (default)
 - Enabled
 
@@ -479,7 +503,8 @@ Quick Search backgrounds remain independent when an explicit colour is chosen;
 either Quick Search background set to Transparent / inherit parent reproduces
 the matching slice of this gradient.
 
-Bottom side dividers
+**Bottom side dividers**
+
 - Enabled (default)
 - Disabled
 
@@ -493,7 +518,8 @@ Set custom colour... opens the native picker and, when a different colour is
 accepted, stores it and selects Custom. Cancelling or leaving the native picker
 unchanged is non-destructive.
 
-The shared properties are:
+**The shared properties are**
+
 - DARKONEJSP3.BOTTOM.BACKGROUND.MODE
 - DARKONEJSP3.BOTTOM.BACKGROUND.CUSTOM.COLOUR
 - DARKONEJSP3.BOTTOM.BACKGROUND.LINEAR.GRADIENT
@@ -507,7 +533,7 @@ DarkOneJSP3 therefore mirrors this state through a small runtime-generated file
 at js_data\darkonejsp3.bottom-area-state.txt. The file is created and updated
 automatically; it is not part of the release package and should not be edited.
 The revisioned v5 state identifies the coordinated commit that produced it.
-Persistent v1 state from the previous public release, including the former
+Legacy v1 state, including the former
 DarkOneJSP3\shared\bottom-area-state.txt location, is migrated directly to v5
 and the legacy file is retired after successful canonical persistence.
 
@@ -537,12 +563,14 @@ established reset notification to all JSplitter controllers. Reset peers apply
 their defaults locally; only the initiating panel publishes the single shared
 bottom-area commit.
 
-Fonts
+**Fonts**
+
 - Control-panel labels
 - Display captions
 - Display values
 
-Each font submenu provides:
+**Each font submenu provides**
+
 - Current font
 - Set font family...
 - Weight: Regular 400, Medium 500, Semi-bold 600, Bold 700 or Black 900
@@ -559,26 +587,28 @@ DarkOne2021-compatible defaults:
 Plain Font display mode uses the display-value font. Dot Matrix mode uses image
 glyphs and is unaffected by the display-value font family.
 
-High-DPI / scaling
+**High-DPI / scaling**
+
 - Control font scale...
 - Button hitbox scale...
 - Icon scale...
 - Display master font scale...
 - Reset scaling defaults
 
-Startup
+### Startup
+
+Use **TOOLS > Startup > Preview startup transition** to try the effect before restarting.
+
 - Transition: Off (default), Black reveal or Staged reveal
 - Minimum black hold...
 - Layout-readiness timeout...
 - Preview startup transition
 - Restore startup defaults
 
-The root JSplitter remains the sole owner of these settings. TOOLS reads its
-current state through the runtime bridge and forwards only the selected command.
-InfoStack continues to report its layout readiness but no longer presents or
-relays Startup configuration.
+The root JSplitter saves these settings. To change the transition later, reopen **TOOLS > Startup**.
 
-Defaults:
+**Defaults**
+
 - Transition: Off
 - Minimum black hold: 250 ms
 - Layout-readiness timeout: 2000 ms
@@ -589,13 +619,17 @@ can shorten this to 50 ms after that paint. Staged reveal shows the bottom contr
 after the main area. Network requests and artwork downloads do not hold the
 interface closed.
 
-Reset DarkOneJSP3
+### Reset and utility commands
+
+**Reset DarkOneJSP3**
+
 - Reset this panel
 - Reset appearance settings...
 - Reset behaviour settings...
 - Reset all DarkOneJSP3 settings...
 
-Utilities
+**Utilities**
+
 - Renderer: Direct2D + DirectWrite (JSP3)
 - Open DarkOneJSP3 folder
 - Open JScript Panel js_data cache
@@ -633,8 +667,7 @@ also appears in the foobar2000 console.
   It leaves settings, active timers, queue contents and message ordering intact.
 
 To compare resizing, reset the statistics before each run. Drag a side edge,
-a bottom edge and then a corner, stopping between runs. Open **Performance
-statistics** after releasing the mouse. Keep the same layout, playlist and
+a bottom edge and then a corner, stopping between runs. Open **Performance statistics** after releasing the mouse. Keep the same layout, playlist and
 playback state when comparing results.
 
 - **JS Playlist resize** counts changes after initial layout. A viewport hit
@@ -661,17 +694,23 @@ fullscreen and return to the previous placement, or to restore a maximised
 window. **Maximise** and **Minimise** control the main player. Fullscreen is a
 session setting. The root controller owns it. Use the same TOOLS menu to exit.
 
+[Back to contents](#contents)
+
 ## 3. Centre display, Album Art and Spectrum
+
+[Display](#centre-display) · [Album Art](#album-art) · [Spectrum](#enhanced-spectrum-analyser)
 
 ### Centre display
 
 Right-click the centre display.
 
-Display Style
+**Display Style**
+
 - Plain Font
 - Dot Matrix
 
-Display accent colour
+**Display accent colour**
+
 - Default - DarkOne blue: #298FCC
 - Columns UI selected-item background
 - Custom colour (#RRGGBB)
@@ -687,7 +726,8 @@ Columns UI colour changes are applied live.
 
 Right-click inside the Album Art panel.
 
-Album Art commands:
+**Album Art commands**
+
 - Refresh
 - Mode: Default or Custom
 - Default image type: Front, Back, Disc, Icon or Artist
@@ -708,13 +748,15 @@ Album Art commands:
 
 Shared Album Art controls:
 
-Background colour
+**Background colour**
+
 - Use columns UI setting
 - Splitter
 - Custom
 - Set custom colour... (enabled while Custom is selected)
 
-Selection mode
+**Selection mode**
+
 - Prefer now playing
 - Follow selected track (playlist)
 
@@ -730,7 +772,8 @@ narrower than that square.
 Right-click the InfoStack tab strip and open Side divider colour. The same
 menu is available by right-clicking either narrow upper divider strip.
 
-Choices:
+**Choices**
+
 - Transparent / inherit parent
 - Black (default)
 - DarkOne grey: RGB 32, 32, 32
@@ -757,19 +800,15 @@ position and surrounding divider colours but does not replace or reproduce the
 component's own context menu. Configure analyser modes, channels, frequency
 range, colours and rendering through the native component menu.
 
+[Back to contents](#contents)
+
 ## 4. InfoStack tab strip
 
 Right-click empty space on the tab row beneath the left information area, or
 open the same menu from an optional button configured with
 DarkOneJSP3/InfoStack/Menu.
 
-The visible pages appear directly at the top of the menu for quick selection:
-- Playlists
-- Biography
-- Last.fm
-- Album Notes
-- Queue
-- Properties
+Choose **Playlists**, **Biography**, **Last.fm**, **Album Notes**, **Queue** or **Properties** at the top of the menu. **Theme** also appears when the optional [Theme Manager](THEME_MANAGER.md) is available.
 
 ### Show tab strip
 
@@ -827,7 +866,7 @@ hovered label remains grey.
 
 Enter 0 in the fixed-height dialog to restore automatic height.
 
-### Appearance
+### Tab appearance
 
 Groups the InfoStack backing and side-divider colour controls.
 
@@ -849,6 +888,8 @@ opens the native picker.
 
 Uses the shared upper-divider menu described in section 3.
 
+[Back to contents](#contents)
+
 ## 5. Playlist Manager
 
 ### Choosing the correct menu
@@ -859,15 +900,18 @@ field opens the normal Cut, Copy and Paste text-editing menu.
 
 ### Settings menu: empty space or scrollbar
 
-Header Bar
+**Header Bar**
+
 - Shows or hides the complete top bar.
 
-Playlist filter
+**Playlist filter**
+
 - Shows or hides only the playlist-name filter while the header remains shown.
 - The close icon clears the filter.
 - Ctrl+T toggles the complete header bar.
 
-Colours
+**Colours**
+
 - Enable Dynamic
 - Enable Custom
 - Alternating row shading
@@ -878,14 +922,16 @@ Colours
 The individual colour pickers are enabled while Enable Custom is active.
 Alternating row shading is enabled by default.
 
-Background Wallpaper
+**Background Wallpaper**
+
 - None
 - Front cover of playing track
 - Custom image
 - Custom image path...
 - Blur
 
-Enhanced smooth scrolling
+**Enhanced smooth scrolling**
+
 - Remember manager scroll position
 - Keep active playlist visible
 - 8 ms refresh (120/144 Hz)
@@ -896,7 +942,8 @@ Enhanced smooth scrolling
 - Set smoothness...
 - Set wheel row step...
 
-Defaults:
+**Defaults**
+
 - Remember manager scroll position: enabled
 - Keep active playlist visible: enabled
 - Refresh interval: 8 ms
@@ -911,7 +958,8 @@ sessions. The manager uses a demand-driven frame loop and does not keep a
 high-frequency timer running while idle. Playlist type and lock-state icons are
 cached until the playlist state changes.
 
-Playlist row spacing
+**Playlist row spacing**
+
 - Compact / DarkOne2021 (26)
 - Balanced (29)
 - Original JSP3 spacing (32)
@@ -922,7 +970,8 @@ The saved manager position is row-aware. It stores the top playlist anchor and
 row offset, reducing jumps after row-height, DPI, header or panel-size changes.
 An end-of-list position remains anchored to the end where possible.
 
-Configure...
+**Configure...**
+
 - Opens the JScript Panel script editor/configuration window.
 
 ### Playlist-row operations
@@ -948,16 +997,24 @@ When a playlist row is targeted, the menu can include:
 Commands appear or change according to playlist type, lock state and recycler
 contents.
 
+[Back to contents](#contents)
+
 ## 6. Main JS Playlist
+
+**Choose how the wheel feels.** Right-click the track list and open **Smooth scrolling**. Leave **Snap wheel scrolling to playlist rows** on for whole rows. Turn it off for continuous scrolling. If playback feels less responsive during scrolling, try a **16 ms** UI refresh interval and compare it with **8 ms**.
+
+[Track menu](#track-and-empty-area-context-menu) · [Header menu](#header-bar-context-menu) · [Panel Settings](#panel-settings-interface)
 
 ### Track and empty-area context menu
 
 Right-click a track or empty area in the main playlist.
 
-Panel Settings...
+**Panel Settings...**
+
 - Opens the full-screen playlist configuration interface described below.
 
-Colours
+**Colours**
+
 - Enable Dynamic
 - Enable Custom
 - Text
@@ -967,7 +1024,8 @@ Colours
 - Mood
 - Rating
 
-Smooth scrolling
+**Smooth scrolling**
+
 - Enable smooth scrolling
 - UI refresh interval:
   - 8 ms (120/144 Hz)
@@ -983,7 +1041,8 @@ Smooth scrolling
 - Snap scrollbar dragging to playlist rows
 - Restore enhanced defaults
 
-Defaults:
+**Defaults**
+
 - Smooth scrolling: enabled
 - UI refresh interval: 8 ms
 - Smoothness divisor: 2
@@ -1022,14 +1081,17 @@ playlist accepts items and the clipboard contains compatible data.
 
 Right-click the playlist column header bar.
 
-Groups
+**Groups**
+
 - Enable Groups
 - Select a Group By pattern
 
-Columns
+**Columns**
+
 - Show or hide individual columns
 
-Double Track Line
+**Double Track Line**
+
 - Enables or disables the extra line used by configured columns.
 
 ### Panel Settings interface
@@ -1037,11 +1099,13 @@ Double Track Line
 Use the back arrow to return to the playlist. The interface contains four
 pages.
 
-General
+**General**
+
 - Show Information Panel (toggle = CTRL+I)
 - Show Header Toolbar (toggle = CTRL+T)
 
-Columns
+**Columns**
+
 - Select a column
 - Visible
 - Label
@@ -1051,7 +1115,8 @@ Columns
 - Text alignment: Left, Right or Centre
 - Add or remove user-defined columns where allowed
 
-Groups
+**Groups**
+
 - Group by
 - Label
 - Title Format
@@ -1062,7 +1127,8 @@ Groups
 - Header line 2, left field
 - Header line 2, right field
 
-Appearance
+**Appearance**
+
 - Enabled wallpaper
 - Wallpaper source: Album, Artist or Default
 - Blurred
@@ -1082,13 +1148,16 @@ its own playlist menu. Depending on the target playlist, it can provide:
 - Playlist lock controls
 - Items: foobar2000 context commands
 
+[Back to contents](#contents)
+
 ## 7. Biography, Last.fm and Properties
 
 ### Biography
 
-Right-click empty content space in the Biography page.
+Right-click empty space in the Biography page. To refresh the text, choose **Force update**. If the text appears but artist photos are missing, [check image downloads](TROUBLESHOOTING.md#lastfm-combined-sample-does-not-download-images-automatically).
 
-Panel-specific commands:
+**Panel-specific commands**
+
 - Force update
 - Last.fm API key...
 - Last.fm language: English, German, Spanish, French, Italian, Japanese,
@@ -1103,22 +1172,26 @@ Configure... from the shared page controls in section 1.
 
 ### Last.fm
 
-Right-click empty content space in the Last.fm page.
+Right-click an empty area on the **Last.fm** page. Use **Artist Info** for similar artists, tracks and tags. Choose **User Info** for your charts and recent tracks.
 
-Primary mode:
+**Primary mode**
+
 - Artist Info
 - User Info
 
-Artist Info methods:
+**Artist Info methods**
+
 - Similar Artists
 - Top Tracks
 - Top Tags
 
-User Info methods:
+**User Info methods**
+
 - Charts
 - Recent Tracks
 
-When Charts is active:
+**When Charts is active**
+
 - Artist
 - Album
 - Track
@@ -1129,7 +1202,8 @@ When Charts is active:
 - 6 month
 - 12 month
 
-Account and file commands:
+**Account and file commands**
+
 - Last.fm username...
 - Last.fm API key...
 - Open containing folder
@@ -1139,9 +1213,10 @@ Configure... from the shared page controls in section 1.
 
 ### Properties
 
-Right-click empty content space in the Properties page.
+Right-click an empty area on the **Properties** page.
 
-Panel-specific commands:
+**Panel-specific commands**
+
 - Metadata
 - Location
 - Tech Info
@@ -1151,7 +1226,11 @@ Metadata, Location and Tech Info independently show or hide those sections.
 The panel then appends Font size, Colours, Background Wallpaper, Selection mode and
 Configure... from the shared page controls in section 1.
 
+[Back to contents](#contents)
+
 ## 8. Queue Viewer
+
+To play a queued track while keeping the rest of the queue, double-click its row or choose **Skip to this track**. Click empty space to clear your selection. If editing commands are missing, [check the queue panel](INSTALLATION.md#scripted-queue-panel).
 
 ### Scripted Queue Viewer (recommended)
 
@@ -1179,7 +1258,8 @@ against the authoritative playback queue. Commands are tied to the queue
 session and generation, so a stale command is rejected instead of being applied
 to a queue that changed between the menu click and execution.
 
-Queue editing commands:
+**Queue editing commands**
+
 - Skip to this track
 - Remove item from queue
 - Remove selected items from queue
@@ -1196,7 +1276,8 @@ does not remove every matching source item. Detached queue items whose source
 playlist no longer exists remain reorderable because JSplitter retains their
 live handles.
 
-Selection and navigation:
+**Selection and navigation**
+
 - Click: select one row
 - Click empty list space: clear selection
 - Ctrl+click: toggle rows
@@ -1212,7 +1293,8 @@ Selection and navigation:
 - Escape: clear selection
 - Delete: remove the selected queue entry or entries
 
-Source and utility commands:
+**Source and utility commands**
+
 - Show source playlist item
 - Skip to this track
 - Play source item now
@@ -1251,9 +1333,15 @@ allows a non-empty discovery scan to stop as soon as every queue position has
 been found. An empty queue still requires a complete fallback scan because
 JScript Panel 3 exposes no direct queue enumeration API.
 
+[Back to contents](#contents)
+
 ## 9. Quick Search and waveform area
 
+[Search options](#quick-search) · [Waveform host](#waveform-host) · [Waveform Minibar](#native-waveform-minibar-menu)
+
 ### Quick Search
+
+**Try a search.** Right-click the search box, choose **Search in > Media library** and set **Match > Match all**. Search for an artist and album together. To limit the next search to the open playlist, change **Search in** to **Current playlist**.
 
 The DOJSP3.QuickSearch child is a JScript Panel 3 instance loading:
 
@@ -1263,20 +1351,23 @@ DarkOneJSP3\jscript\DarkOneJSP3 - Quick Search.txt
 
 Right-click inside the search control to configure it.
 
-Search in
+**Search in**
+
 - Media library
 - Current playlist
 - Current playlist (inline)
 - All playlists
 
-Match
+**Match**
+
 - Match all
 - Match any
 - Exact
 - Prefix
 - Extended
 
-Results
+**Results**
+
 - Standard results playlist
 - New playlist
 - New autoplaylist (Media library only)
@@ -1287,7 +1378,8 @@ removing, reordering, replacing and renaming while still allowing the playlist
 itself to be removed. Quick Search temporarily releases only its own lock when
 it needs to refresh generated results.
 
-Appearance
+**Appearance**
+
 - Height: Automatic, 1 line, 2 lines (default)
 - Width: 20-100% of the left bottom-control area; default 44%
 - Font size: Automatic, fixed 8-48 px, or automatic base scale 50-200%
@@ -1339,7 +1431,8 @@ configuration within the DarkOneJSP3 panel.
 Right-click the narrow JSplitter host/spacer around the waveform, not the
 Waveform Minibar child itself.
 
-Host background
+**Host background**
+
 - Automatic - Bottom area background (default)
 - Transparent / inherit parent
 - Black
@@ -1360,7 +1453,8 @@ Display/Waveform does not add another poller. Existing explicitly selected fixed
 Host background modes are preserved; the fixed Transparent / inherit parent
 choice uses the same resolved tone.
 
-Other controls:
+**Other controls**
+
 - Force blank waveform when playback stops
 - New-track reveal delay
 - Reset waveform-area settings
@@ -1414,11 +1508,17 @@ mode uses an RGB colour key. On an unusually high-contrast backing, anti-aliased
 edges may therefore show a fine pre-blended fringe; disabling anti-aliasing
 restores the original hard-edged waveform.
 
+[Back to contents](#contents)
+
 ## 10. Album Notes and online sources
+
+**Choose how to find notes.** Use **Best available** to search enabled sources in order. To compare providers, switch to **Browse one source** and pick a provider. For a wrong match, see [album and artist matching](TROUBLESHOOTING.md#6-album-notes-allmusic-and-musicbrainz).
 
 The fourth InfoStack child must be titled DOJSP3.AlbumNotes and load
 `samples\Album Notes.txt` or `samples\Album Notes + Album Art.txt`.
 Right-click empty content space inside the page.
+
+[Choose a source](#album-note-mode-and-sources) · [Priority](#source-priority) · [Identity and cache](#provider-identity-and-cache-settings) · [AllMusic](#allmusic-actions) · [MusicBrainz](#musicbrainz-releases-and-links-views)
 
 ### View
 
@@ -1431,14 +1531,17 @@ are enabled.
 
 ### Album-note mode and sources
 
-Album-note mode
+**Album-note mode**
+
 - Best available: checks enabled sources in Source priority order
 - Browse one source: requests only the selected enabled source
 
-Browse source
+**Browse source**
+
 - Selects the single provider used while Browse one source is active.
 
-Sources
+**Sources**
+
 - AllMusic album notes (enabled by default)
 - MusicBrainz matching and relationships (enabled by default)
 - MusicBrainz Releases view (enabled by default)
@@ -1452,7 +1555,8 @@ locally saved release-group IDs can still be used when online matching is off.
 
 ### Source priority
 
-Commands:
+**Commands**
+
 - Move earlier
 - Move later
 - Restore default order
@@ -1466,7 +1570,8 @@ Default order:
 
 ### Provider, identity and cache settings
 
-Provider and matching settings
+**Provider and matching settings**
+
 - Set TheAudioDB API key... (the public development key defaults to 2)
 - Set Apple Music developer token...
 - Set Apple Music storefront...
@@ -1486,30 +1591,35 @@ current selection.
 
 Request identity provides independent profiles:
 
-API services
+**API services**
+
 - DarkOneJSP3 application (recommended)
 - Google Chrome 150-style (experimental)
 
-HTML services
+**HTML services**
+
 - DarkOneJSP3 application
 - Google Chrome 150-style (experimental)
 
 These profiles change request headers only. They do not run a browser or bypass
 a provider's verification challenge.
 
-Cache periods
+**Cache periods**
+
 - TheAudioDB, Wikipedia and Apple Music each provide 1 day, 7 days, 14 days,
   30 days or Manual refresh only. No-result responses are cached for 24
 hours to avoid repeated identical lookups.
 
 ### Top-level actions and diagnostics
 
-Top-level actions:
+**Top-level actions**
+
 - Refresh enabled sources
 - Clear current source cache
 - Copy displayed notes
 
-Current source
+**Current source**
+
 - Open source page
 - Copy source URL
 - Show diagnostics
@@ -1548,7 +1658,8 @@ automatically when that album is next loaded.
 
 The MusicBrainz views provide additional controls.
 
-Artist identity
+**Artist identity**
+
 - Track artist
 - Album artist
 - Automatically resolve missing artist IDs
@@ -1558,7 +1669,8 @@ Artist identity
 - Copy artist MBID
 - Open artist on MusicBrainz
 
-Cache refresh
+**Cache refresh**
+
 - 1 day
 - 7 days
 - 30 days
@@ -1566,21 +1678,25 @@ Cache refresh
 
 Releases view
 
-Release limit
+**Release limit**
+
 - 100 release groups
 - 250 release groups
 - 500 release groups
 - 1000 release groups
 
-Release sorting
+**Release sorting**
+
 - Newest first
 - Oldest first
 - Title A-Z
 
-Links view
+**Links view**
+
 - Show full link URLs
 
-Shared MusicBrainz actions
+**Shared MusicBrainz actions**
+
 - Remember scroll position
 - Refresh MusicBrainz data
 - Delete current cache
@@ -1604,6 +1720,8 @@ js_data\musicbrainz.artist-map.json
 The panel then appends Font size, Colours, Background Wallpaper, Selection mode and
 Configure... from the shared page controls in section 1.
 
+[Back to contents](#contents)
+
 ## 11. Standalone metadata panels
 
 Enhanced standalone AllMusic and MusicBrainz samples remain available for
@@ -1619,7 +1737,11 @@ Other retained JScript Panel samples can expose their upstream context menus.
 DarkOneJSP3 documents the samples used by the supported layout; it does not
 claim ownership of every generic sample menu bundled with JScript Panel 3.
 
+[Back to contents](#contents)
+
 ## 12. Persistent-property reference
+
+These names are useful when comparing panel properties or filing a bug report. For everyday changes, use the [menus](#menu-notation).
 
 Direct property editing is useful for diagnostics, but context menus are the
 supported way to configure normal operation. Principal DarkOneJSP3-managed
@@ -1758,6 +1880,8 @@ Waveform host
 
 ### Performance diagnostics
 
+For window resizing, use [TOOLS > Diagnostics](#controller-diagnostics). The settings below help you investigate individual playlist panels.
+
 The rendering optimisations are enabled by default. Advanced testing options
 are available through each JScript Panel's Configure... property editor:
 
@@ -1774,9 +1898,14 @@ comparing configurations. Changing the cache properties requires a panel
 reload. Disabling the render cache restores per-paint title-format evaluation
 for diagnostic comparison, but is not recommended for normal use.
 
+[Back to contents](#contents)
+
 ## 13. Resetting DarkOneJSP3
 
-Menu path: DarkOne Tools > Reset DarkOneJSP3
+> [!TIP]
+> Back up your profile before a reset. For an error after a component update, [check the installed scripts](TROUBLESHOOTING.md#1-before-troubleshooting) first. Resetting preferences cannot replace missing files.
+
+**Menu** — DarkOne Tools > Reset DarkOneJSP3
 
 Reset this panel restores DarkOneJSP3-managed properties belonging to the panel
 where the menu was opened.
@@ -1806,3 +1935,5 @@ Search honours the same reset scopes:
 appearance resets sizing, font, icon, frame and colours; behaviour resets search
 and result preferences. Tag definitions, history and favourites are preserved by
 scoped resets and cleared only by the panel's explicit complete reset.
+
+[Back to contents](#contents) · [Troubleshooting](TROUBLESHOOTING.md)

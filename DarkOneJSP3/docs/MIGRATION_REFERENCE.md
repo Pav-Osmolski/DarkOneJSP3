@@ -2,9 +2,17 @@
 
 ## Scope
 
-This document explains the architectural relationship between the final
-DarkOne2021 JScript Panel 2.8.8 layout and DarkOneJSP3. For installation steps,
-use INSTALLATION.md. For exact current titles, use LAYOUT_AND_PANEL_MAP.md.
+Moving from DarkOne2021 means setting up a Columns UI layout with JSplitter and JScript Panel 3. If you already use DarkOneJSP3, follow the [normal upgrade steps](INSTALLATION.md#6-upgrading-and-hotfixes).
+
+## Migration checklist
+
+1. Export your old layout and back up the entire profile, including any customised scripts and images.
+2. Follow the [installation guide](INSTALLATION.md). The legacy Panel Stack Splitter scripts are useful as a reference only.
+3. Import the supplied DarkOneJSP3 FCL or use the [panel map](LAYOUT_AND_PANEL_MAP.md) to build your layout. Match custom titles before changing visible tab names.
+4. Check the information pages, playback queue, display, volume control and waveform. Recreate personal shortcuts in [Optional buttons](CONFIGURATION_GUIDE.md#optional-buttons).
+5. Save the new layout under a separate name and keep your old backup until you have tested it.
+
+**If a panel is missing**, check its parent and title against the new map. Old panel numbers alone cannot identify a JSplitter child.
 
 ## Original DarkOne2021 structure
 
@@ -73,3 +81,5 @@ The original PSS source and panel map are retained at:
 ```text
 DarkOneJSP3\reference\Original DarkOne2021 PSS and panel map.txt
 ```
+
+[Check the installed panels](INSTALLATION.md#5-post-install-checklist) · [Restore a backup](INSTALLATION.md#7-rollback)

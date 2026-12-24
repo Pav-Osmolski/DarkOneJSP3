@@ -1,5 +1,7 @@
 # DarkOneJSP3 Installation and Upgrade Guide
 
+**First installation** — [Watch the installation video](https://www.youtube.com/watch?v=evxQxIQNOq8) or start with the [requirements](#1-requirements). Already using DarkOneJSP3? Go straight to [upgrading](#6-upgrading-and-hotfixes) or [rollback](#7-rollback).
+
 ## Contents
 
 1. [Requirements](#1-requirements)
@@ -12,147 +14,80 @@
 
 ## 1. Requirements
 
-Install these components before building or restoring the layout:
+Download the [full DarkOneJSP3 release](https://github.com/Pav-Osmolski/DarkOneJSP3/releases/latest). The package supplies scripts, themes and a Columns UI layout. You also need the following components.
 
 - [foobar2000 v2 x64](https://www.foobar2000.org/windows)
 - [Columns UI](https://www.foobar2000.org/components/view/foo_ui_columns)
 - [JScript Panel 3.8.5](https://hydrogenaudio.org/index.php/topic,110516.msg1067716.html#msg1067716)
 - [JSplitter 4.4.8 or later](https://github.com/dima-lur/jsplitter/releases)
-- [Enhanced Spectrum Analyser v1.9.2.0](https://hydrogenaudio.org/index.php/topic,116014.msg1026710.html#msg1026710) | [Enhanced build patcher](https://github.com/Pav-Osmolski/foo_enhanced_spectrum_analyzer/releases/)
+- [Enhanced Spectrum Analyser v1.9.2.0](https://hydrogenaudio.org/index.php/topic,116014.msg1026710.html#msg1026710)
+  - Optional [Enhanced build patcher](https://github.com/Pav-Osmolski/foo_enhanced_spectrum_analyzer/releases/)
 - [Waveform Minibar (mod) 1.2.69-patched](https://github.com/Pav-Osmolski/foo_wave_minibar_mod-patched/releases)
 
-The Enhanced build patcher is an optional update to Enhanced Spectrum Analyser;
-the original v1.9.2.0 remains a supported option. Follow the instructions on the
-patcher release page if you choose to use it.
+Install the x64 components separately. The original Enhanced Spectrum Analyser works without the patcher.
 
-DarkOneJSP3 includes customised scripts and JScript Panel samples. It does not
-replace installed component DLLs.
+> [!IMPORTANT]
+> If the JScript Panel attachment is missing, sign in to Hydrogenaudio. Check that you downloaded **3.8.5**. Older versions can report missing functions such as `WriteTextSimple` and `DrawBitmap`.
 
 ## 2. Back up first
 
-Close foobar2000, then back up:
-
-- the foobar2000 profile;
-- the current Columns UI layout or exported FCL;
-- the existing DarkOneJSP3 folder; and
-- the installed foo_jscript_panel3 samples folder.
+If you already use foobar2000, export your current Columns UI layout as an FCL file. Close the player and copy the active profile to a safe location. Include personal themes, `helpers.txt` and customised samples.
 
 ## 3. Fresh installation
 
-Ensure that the components listed under Requirements are fully installed before proceeding.
-
-The package contains two top-level folders:
+1. Install the components above. Restart foobar2000 and confirm the versions in **Preferences > Components**.
+2. Find the profile used by this installation. Look for the existing `user-components-x64\foo_jscript_panel3` folder.
+3. Close foobar2000. Extract the full build and merge these two folders into the **same** profile.
 
 ```text
 DarkOneJSP3\
 user-components-x64\
 ```
 
-Merge both into the directory used by the active foobar2000 profile. Do not
-copy only one of them, and do not install the same files into multiple profile
-locations.
-
-Read the instructions and [follow the video tutorial](https://www.youtube.com/watch?v=evxQxIQNOq8) for first-time setup.
+4. Replace matching files. Keep the component DLL in place. Both folders should sit side by side in your profile, outside any extra archive folder.
+5. Start foobar2000 and [set up the layout](#4-building-or-restoring-the-columns-ui-layout).
 
 ### Standard installation (non-portable)
 
-By default, a standard foobar2000 v2 installation stores its active profile at:
-
-```text
-%APPDATA%\foobar2000-v2\profile\
-```
-
-%APPDATA% normally expands to:
-
-```text
-C:\Users\<username>\AppData\Roaming
-```
-
-Merge the supplied folders into the profile directory. The resulting paths
-should be:
+Paste `%APPDATA%\foobar2000-v2` into the File Explorer address bar. Find the folder containing your installed `user-components-x64`. If it is under `profile`, the two paths will look like this.
 
 ```text
 %APPDATA%\foobar2000-v2\profile\DarkOneJSP3\
 %APPDATA%\foobar2000-v2\profile\user-components-x64\foo_jscript_panel3\samples\
 ```
 
-Paste this path into the File Explorer address bar to open it directly:
-
-```text
-%APPDATA%\foobar2000-v2\profile
-```
-
-Do not place the package folders beside foobar2000.exe for a normal
-non-portable installation. If the profile location was customised, use the
-actual path represented by %fb2k_profile_path% instead.
+If `user-components-x64` is directly inside `foobar2000-v2`, merge there. For a custom location, follow the actual path represented by `%fb2k_profile_path%`. Avoid creating a second profile just to match an example.
 
 ### Portable installation
 
-A portable installation commonly uses the installation root itself:
-
-```text
-<foobar2000>\DarkOneJSP3\
-<foobar2000>\user-components-x64\foo_jscript_panel3\samples\
-```
-
-or its profile subfolder:
-
-```text
-<foobar2000>\profile\DarkOneJSP3\
-<foobar2000>\profile\user-components-x64\foo_jscript_panel3\samples\
-```
-
-Use the structure that matches %fb2k_profile_path% for the active installation.
+Check the portable folder and its `profile` subfolder. Use whichever already contains `user-components-x64`. Copy both folders to that one location.
 
 ### JScript Panel files
 
-The supplied user-components-x64 tree contains customised JScript Panel sample
-and helper files. Merge it into the active profile so the files reach the
-installed foo_jscript_panel3 sample directory.
+Check that `helpers.txt` and `samples` are inside `user-components-x64\foo_jscript_panel3`. These files are shared by panels in the same profile. A component update can replace them with stock copies. If that happens, repeat the merge after the update.
 
-These enhanced samples are standalone and can also be used by other themes.
-Existing filenames and legacy entry-script imports are preserved, but retaining
-a backup is still recommended because the files replace the installed sample
-tree. See [ENHANCED_SAMPLES.md](ENHANCED_SAMPLES.md) for the compatibility contract.
-
-Do not delete or overwrite the foo_jscript_panel3 component DLL. Component
-binaries are not supplied by this package.
+Using the samples with another theme? See [standalone installation](ENHANCED_SAMPLES.md#installation-outside-darkonejsp3).
 
 ## 4. Building or restoring the Columns UI layout
 
+| If you want to… | Choose |
+| --- | --- |
+| Start with the supplied layout | [Import the FCL](#quick-setup-fcl-import) |
+| Create a custom layout or repair panel assignments | [Manual setup](#manual-setup-advanced-users) |
+| Keep a working layout | [Upgrade the files](#6-upgrading-and-hotfixes) |
+
 ### Quick setup: FCL import
 
-The easiest setup method is to import the included maintainer-exported FCL snapshot:
+An FCL is a saved Columns UI configuration. The supplied file contains one saved layout, `DarkOneJSP3`, with the scripted Queue Viewer, Quick Search and Theme Manager.
 
-```text
-DarkOneJSP3\fcl\DarkOneJSP3.fcl
-```
-
-The bundled FCL contains one saved layout, `DarkOneJSP3`, configured with the scripted Queue Viewer, Quick Search, and Theme Manager.
-
-Import it via:
-
-```text
-foobar2000 > Preferences > Display > Columns UI > (Setup tab) Import configuration...
-```
-
-After importing, compare the resulting layout against the documented hierarchy, custom panel titles, and script assignments in [LAYOUT_AND_PANEL_MAP.md](LAYOUT_AND_PANEL_MAP.md). The panel map remains the canonical reference for the supported layout.
-
-FCL files can contain component-instance metadata that may vary between installations. If the imported layout does not match your installed components, or if no FCL is present, use the manual setup method below.
-
-If you see extra Columns UI toolbars at the top, disable them via:
-
-```text
-foobar2000 > Preferences > Display > Columns UI > (Main window tab) Show toolbars
-```
-
-After confirming the layout, export a fresh local FCL for backup.
+1. Go to **Preferences > Display > Columns UI > Setup > Import configuration...**.
+2. Select `DarkOneJSP3\fcl\DarkOneJSP3.fcl` from the active profile.
+3. If extra toolbars appear, clear **Show toolbars** on the Columns UI **Main window** tab.
+4. [Check the result](#5-post-install-checklist). If a panel is blank or misplaced, compare its title, parent and script with the [panel map](LAYOUT_AND_PANEL_MAP.md).
 
 ### Manual setup: advanced users
 
-For a fully manual setup, recreate the exact hierarchy and custom panel titles documented in [LAYOUT_AND_PANEL_MAP.md](LAYOUT_AND_PANEL_MAP.md). This method creates component instances directly for the local installation and makes every script assignment visible.
-
-Load these files in the six numbered JSplitter instances:
+Start with the [exact hierarchy and custom titles](LAYOUT_AND_PANEL_MAP.md#exact-hierarchy-and-custom-titles). Create the six JSplitters and load the matching `.txt` file into each. Each loader sets the draw mode and imports its controller.
 
 ```text
 DarkOneJSP3\jsplitter\loaders\JSplitter 01 - Root.txt
@@ -163,62 +98,43 @@ DarkOneJSP3\jsplitter\loaders\JSplitter 05 - Bottom Controls.txt
 DarkOneJSP3\jsplitter\loaders\JSplitter 06 - Display and Waveform.txt
 ```
 
-Each loader enables the intended draw mode and imports its maintained external controller script.
+Next, [assign each JScript Panel 3 entry](LAYOUT_AND_PANEL_MAP.md#jscript-panel-3-script-assignments). Use one script per panel. JSplitters and JScript Panels have separate numbering.
 
 ### Add Theme Manager to an existing layout
 
-The updated bundled FCL already includes Theme Manager.
+The bundled layout includes this page. To add it manually, create a seventh JScript Panel 3 child under `DOJSP3.InfoStack`. Name it `DOJSP3.ThemeManager` and load `DarkOneJSP3\jscript\DarkOneJSP3 - Theme Manager.txt`. Restart foobar2000 and open [Theme Manager](THEME_MANAGER.md).
 
-For an older layout without it, add a seventh JScript Panel 3 child to `DOJSP3.InfoStack`, give it the custom title:
+### Scripted queue panel
 
-```text
-DOJSP3.ThemeManager
-```
-
-Then load:
-
-```text
-DarkOneJSP3\jscript\DarkOneJSP3 - Theme Manager.txt
-```
-
-See [THEME_MANAGER.md](THEME_MANAGER.md) for the complete theme-file and UI guide.
-
-Without this optional child, existing layouts continue to work normally and `TOOLS > Theme Manager` displays setup instructions. InfoStack discovers the optional page after it announces availability. If component-startup timing causes that announcement to be missed, a short-lived presence beacon authorises bounded discovery retries, and selecting `TOOLS > Theme Manager` performs one guarded lookup.
-
-Stock six-child startup still avoids optional-title probes, missing-child errors, and startup delays.
-
-### FCL maintenance note
-
-Project tooling does not patch or generate the bundled FCL. A new copy is included only when the maintainer deliberately exports and replaces the convenience snapshot.
-
-Hotfix archives may not include the FCL. When no FCL is present, or when an imported layout does not match the installed components, use the manual setup method above.
-
-### Recommended scripted queue panel
-
-Use a JScript Panel 3 instance as the fifth child of `DOJSP3.InfoStack`, give it
-the exact custom title:
+For an editable playback queue, add a JScript Panel 3 instance as the fifth child of `DOJSP3.InfoStack`. Give it this exact custom title.
 
 ```text
 DOJSP3.Queue
 ```
 
-and load:
+Load the project’s Queue Viewer entry.
 
 ```text
 DarkOneJSP3\jscript\DarkOneJSP3 - Queue Viewer.txt
 ```
 
-This is the recommended DarkOneJSP3 queue implementation. `DOJSP3.Root` uses
-JSplitter to enumerate and modify the playback queue directly, while the
-JScript Panel provides DarkOne styling, multi-selection, keyboard navigation,
-source-item commands and writable queue controls including remove, multi-remove,
-clear, move up/down and move to top/bottom.
+The standalone Queue Viewer is read-only outside DarkOneJSP3.
+
+### Scripted Quick Search
+
+Under `DOJSP3.Controls`, give the search panel the title `DOJSP3.QuickSearch` and load `DarkOneJSP3\jscript\DarkOneJSP3 - Quick Search.txt`.
+
+### Biography script choice
+
+In panel 02 (`DOJSP3.LastfmBio`), use `samples\Last.fm Bio.txt` for text or `samples\Last.fm Bio + Images.txt` for text and artist photos.
+
+### Required Album Notes title
+
+Panel 04 is the fourth child of `DOJSP3.InfoStack`. Keep the title `DOJSP3.AlbumNotes` with either `samples\Album Notes.txt` or `samples\Album Notes + Album Art.txt`. Standalone MusicBrainz belongs in a separate panel.
 
 ### Enhanced Spectrum Analyser component preferences
 
-Enhanced Spectrum Analyser maintains its visualisation options in the native
-component. To reproduce the DarkOneJSP3 reference appearance, right-click the
-spectrum panel, open Options and use:
+**Optional appearance settings.** Right-click the spectrum and open **Options** to match the reference screenshots. You can [check the installation](#5-post-install-checklist) first and come back to these values later.
 
 - **Peak:** Line disabled; Gradient enabled; Vertical disabled
 - **Peak colours, top to bottom:** RGB 0, 128, 192 (`#0080C0`);
@@ -286,67 +202,28 @@ colour key rather than per-pixel alpha, a very high-contrast background may
 show a fine pre-blended edge fringe. Disable anti-aliasing to restore the
 original hard-edged rasterizer output in that case.
 
-### Biography script choice
-
-Panel 02 (`DOJSP3.LastfmBio`) can load `samples\Last.fm Bio.txt` or
-`samples\Last.fm Bio + Images.txt`. Keep its custom title and hierarchy position
-when choosing the image variant.
-
-### Required Album Notes title
-
-The fourth child of DOJSP3.InfoStack must:
-
-- load `samples\Album Notes.txt` or `samples\Album Notes + Album Art.txt`; and
-- use the exact custom title DOJSP3.AlbumNotes.
-
-The standalone samples\MusicBrainz.txt panel may be used elsewhere, but not
-as the consolidated InfoStack child.
-
 ## 5. Post-install checklist
 
-1. Restart foobar2000.
-2. Confirm that the six original InfoStack tabs can be selected. If Theme
-   Manager was added, confirm its optional seventh tab and TOOLS command too.
-3. Confirm that Album Notes opens without a child-panel error.
-4. Confirm that DOJSP3.Queue is a JScript Panel 3 instance loading the
-   DarkOneJSP3 Queue Viewer wrapper.
-5. Confirm that both upper dividers (Black by default) and the lower dividers
-   align.
-6. Confirm that the display and waveform occupy the lower centre area.
-7. Confirm `DOJSP3.QuickSearch` is a JScript Panel 3 instance loading the
-   DarkOneJSP3 Quick Search wrapper.
-8. Confirm Enhanced Spectrum Analyser uses the component preferences documented
-   above.
-9. Confirm Waveform Minibar uses the component preferences documented above.
-10. Configure an optional TOOLS control-panel button with the internal command
-   DarkOneJSP3/Tools/Menu and confirm that the DarkOne Tools popup opens below
-   the clicked button.
-11. Open the foobar2000 console and check for [DarkOneJSP3] errors.
-12. Export a working FCL for your own backup.
+- [ ] Play a track and check that the display, waveform, album art and controls line up.
+- [ ] Switch between the six information tabs. If Theme Manager is installed, open **Theme** too.
+- [ ] Search for a track, add it to the playback queue and check that it appears in **Queue**.
+- [ ] Open **View > Console**. If you see an error, [start with its first line](TROUBLESHOOTING.md#1-before-troubleshooting).
+- [ ] If you use **TOOLS**, try **Diagnostics > Installation health check**. [Add a TOOLS button](CONFIGURATION_GUIDE.md#opening-the-menus) if needed.
+- [ ] Export the working Columns UI layout as a backup.
 
 ## 6. Upgrading and hotfixes
 
 ### Full-package upgrade
 
-1. Close foobar2000.
-2. Back up the current installation and layout.
-3. Merge **DarkOneJSP3** and **user-components-x64** from the full archive into
-   the active foobar2000 profile.
-4. Replace the supplied files, including the enhanced helpers and samples.
-5. Restart foobar2000 and review the console.
+1. Check the [release notes](CHANGELOG.md) for component or layout changes. [Back up your setup](#2-back-up-first).
+2. If a component needs updating, install it first and restart foobar2000. Then close the player.
+3. Merge both `DarkOneJSP3` and `user-components-x64` into the [active profile](#3-fresh-installation), replacing the supplied scripts, helpers and samples.
+4. Restart and [check the panels](#5-post-install-checklist). Keep your working layout unless the release notes call for a layout change.
 
 ### Hotfix upgrade
 
-Apply a hotfix only to the baseline named in APPLY_HOTFIX.txt. Hotfix archives
-include every changed documentation file plus changed scripts, metadata and
-validator files. They never replace or delete `DarkOneJSP3.fcl`.
-
-Persistent JScript Panel and JSplitter properties are normally retained. If a
-panel still runs cached script text after an update, reload it or restart
-foobar2000.
+Read `APPLY_HOTFIX.txt` first. Check the required starting version, then follow the instructions for that hotfix. If your version differs, use the full package.
 
 ## 7. Rollback
 
-Close foobar2000 and restore the backed-up DarkOneJSP3 and JScript Panel sample
-folders. Re-import your backed-up Columns UI layout only when the layout itself
-was changed.
+Close foobar2000 and restore the backed-up theme folder, JScript Panel samples and `helpers.txt` together. Restore the saved FCL only if the layout changed. Restart and check **View > Console**.

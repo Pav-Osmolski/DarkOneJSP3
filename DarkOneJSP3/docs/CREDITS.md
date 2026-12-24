@@ -1,13 +1,13 @@
 # DarkOneJSP3 Credits and Attribution
 
-DarkOneJSP3 is an unofficial community continuation of the DarkOne family of
-foobar2000 themes. It combines the original DarkOne visual identity and panel
-concepts with a modern x64 architecture based on Columns UI, JSplitter and
-JScript Panel 3.8.5.
+DarkOneJSP3 is an unofficial continuation of the DarkOne family of foobar2000 themes. These are the people behind the original design, the panels and the current adaptation.
+
+[Theme and adaptation](#project-direction-and-adaptation) · [Playlist scripts](#playlist-scripts) · [JScript Panel 3](#jscript-panel-3-and-samples) · [JSplitter](#jsplitter) · [Licences](#platform-and-component-authors)
 
 ## Project direction and adaptation
 
-[DeViLhoOD](https://github.com/Pav-Osmolski)
+**[DeViLhoOD](https://github.com/Pav-Osmolski)**
+
 - DarkOne2021 adaptation and maintenance.
 - DarkOneJSP3 project direction, design decisions, migration requirements,
   integration, testing and quality assurance.
@@ -15,7 +15,8 @@ JScript Panel 3.8.5.
 
 ## Original DarkOne theme
 
-[tedGo](https://www.deviantart.com/tedgo)
+**[tedGo](https://www.deviantart.com/tedgo)**
+
 - Creator of the original DarkOne theme and DarkOne4Mod.
 - Original visual design, layout concepts, control-panel identity, artwork and
   the core control/display scripts from which DarkOne2021 and DarkOneJSP3
@@ -23,14 +24,16 @@ JScript Panel 3.8.5.
 
 ## Playlist scripts
 
-[Br3tt (also known as Falstaff)](https://www.deviantart.com/br3tt)
+**[Br3tt (also known as Falstaff)](https://www.deviantart.com/br3tt)**
+
 - Original JS Playlist, Smooth Playlist Manager and related smooth-playlist
   scripts used as the foundation for the DarkOne playlist panels.
 - DarkOneJSP3 adaptations retain the original author credit in their headers.
 
 ## JScript Panel 3 and samples
 
-[marc2003](https://github.com/marc2k3)
+**[marc2003](https://github.com/marc2k3)**
+
 - Creator and maintainer of JScript Panel 3.
 - Author of the JScript Panel sample framework and many panels used or adapted
   by DarkOneJSP3, including Album Art, Last.fm, AllMusic, Properties and the
@@ -38,15 +41,18 @@ JScript Panel 3.8.5.
 
 ## Additional sample contributors
 
-Case
+**Case**
+
 - Original VU Meter sample work included in the JScript Panel 3 sample tree.
 
-T. P. Wang
+**T. P. Wang**
+
 - Original timer sample work included in the JScript Panel 3 sample tree.
 
 ## JSplitter
 
-[dima-lur](https://github.com/dima-lur)
+**[dima-lur](https://github.com/dima-lur)**
+
 - Creator and maintainer of JSplitter.
 - JSplitter provides the scripted layout, panel hosting, geometry and visibility
   layer used by DarkOneJSP3.
@@ -58,8 +64,7 @@ such as Enhanced Spectrum Analyser and Waveform Minibar (mod). These remain the
 work of their respective authors and are governed by their own licences and
 distribution terms.
 
-The bundled JScript Panel 3 component tree retains its original licence files
-at:
+You can find the original JScript Panel 3 licence files in the following folder.
 
 ```text
 user-components-x64\foo_jscript_panel3\licenses\

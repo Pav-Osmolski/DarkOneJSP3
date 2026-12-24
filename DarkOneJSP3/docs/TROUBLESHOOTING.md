@@ -15,27 +15,78 @@
 
 ## 1. Before troubleshooting
 
-1. Restart foobar2000.
-2. Reload the affected JScript Panel or JSplitter instance if script changes are
-   still not visible.
-3. Compare every custom title with LAYOUT_AND_PANEL_MAP.md.
-4. Confirm that the panel loads the packaged script rather than another copy.
-5. Open View > Console and check for [DarkOneJSP3] errors.
-6. Run the validator from the package/profile root:
+Open **View > Console** and read the first error. Several panels can fail because they share one file. Check the component version on the first line, then the missing function or panel name.
 
-     python DarkOneJSP3\tools\validate_release.py .
+| What you see | What to check first |
+| --- | --- |
+| `WriteTextSimple`, `DrawBitmap` or `CalcTextWidth2` is missing | [Check JScript Panel](#check-jscript-panel) |
+| `jsp3EnhancedHandleSampleReset`, `_album_notes`, `_combined_artwork` or a cadence reporter is undefined | [Restore the enhanced files](#restore-the-enhanced-files) |
+| `Child panel not found` or a blank tab | [Check the layout and titles](#2-layout-and-startup) |
+| Squares instead of arrows or rating stars | [Check the icon fonts](#missing-icons-or-square-symbols) |
+| A playlist menu opens in the wrong place | [Find the right-click target](#7-finding-panel-menus-and-settings) |
+| Artwork works in a browser but the panel has no photos | [Check Last.fm downloads](#lastfm-combined-sample-does-not-download-images-automatically) |
+| The player stutters during a drag | [Check resize statistics](#slow-window-resizing) |
 
-   To check deliberate compatibility-source mirrors separately:
+### Check JScript Panel
 
-     python DarkOneJSP3\tools\sync_mirrors.py --check .
+Open **Preferences > Components**. Read the version of the installed **JScript Panel** component, even if the panel name already mentions 3.8.5. If the console says `JScript Panel 3.4.34`, install [JScript Panel 3.8.5](INSTALLATION.md#1-requirements), restart foobar2000 and then restore the enhanced files below.
+
+### Restore the enhanced files
+
+If the bottom controls work but the upper panels fail after a component update, the stock helpers may have replaced the enhanced copies.
+
+1. Back up your profile and close foobar2000.
+2. [Merge both folders](INSTALLATION.md#3-fresh-installation) from the same full build into the active profile. Replace matching files, including `user-components-x64\foo_jscript_panel3\helpers.txt` and the `samples` folder. Keep the component DLL.
+3. Restart and check **View > Console**. If only one panel still fails, verify its exact [custom title and entry script](LAYOUT_AND_PANEL_MAP.md).
+
+A factory reset cannot restore missing scripts. If the problem persists, [collect the first error and component versions](#10-diagnostics-to-include-in-a-bug-report).
+
+### JSplitter 4.4.8 and controller diagnostics
+
+If a controller reports an unsupported JSplitter version, install
+[JSplitter 4.4.8 or later](https://github.com/dima-lur/jsplitter/releases)
+and restart foobar2000.
+
+Run **TOOLS > Diagnostics > Installation health check** for missing sample
+helpers. Errors naming jsp3EnhancedHandleSampleReset, _combined_artwork,
+_album_notes or either playlist cadence reporter can occur after a component
+update overwrites enhanced samples. Check Preferences > Components for
+JScript Panel 3.8.5. Then close foobar2000 and merge both supplied folders
+again, including user-components-x64. Replace the supplied files and restart.
+
+Use **Panel status** after opening each layout. Check exact child titles and
+controller assignments for missing entries. Use **Performance statistics** and
+**Runtime bridge status** for timing and communication problems. Reports
+include JSplitter timings and, when available, JS Playlist resize statistics.
+Review console output before sharing it.
+The report stays local. Memory readings may overlap between panels.
+
+[Back to contents](#contents)
 
 ## 2. Layout and startup
+
+[Startup timing](#startup-timing-is-unwanted-or-feels-wrong) · [Script changes](#script-changes-do-not-appear) · [Panel map](LAYOUT_AND_PANEL_MAP.md)
 
 ### [DarkOneJSP3] Child panel not found
 
 A custom title is missing, misspelled, duplicated or placed at the wrong
-hierarchy level. Compare the complete layout with LAYOUT_AND_PANEL_MAP.md.
+hierarchy level. Compare the complete layout with the [panel map](LAYOUT_AND_PANEL_MAP.md).
 Visible tab text is unrelated to the DOJSP3.* identifier.
+
+### Missing icons or square symbols
+
+The scripts prefer Segoe Fluent Icons and automatically use Segoe MDL2 Assets
+when Fluent is unavailable. The selected font supplies the scroll arrows,
+playlist/filter icons, rating stars and shared sample controls. With neither
+icon font available, simplified text symbols keep the controls readable.
+
+Merge both package folders, including `user-components-x64/foo_jscript_panel3/helpers.txt`,
+then restart foobar2000 so saved entry scripts reload their helpers and rebuild
+cached icons. Installing Segoe Fluent Icons is optional if you prefer its look;
+restart foobar2000 after installing a font.
+
+Microsoft documents the compatible glyphs in its
+[Segoe MDL2 Assets icon reference](https://learn.microsoft.com/en-us/windows/apps/design/iconography/segoe-ui-symbol-font).
 
 ### Album Notes tab is blank
 
@@ -91,7 +142,15 @@ Some panel instances retain currently loaded wrapper text. Reload the affected
 panel or restart foobar2000. Also check that the wrapper imports the expected
 file under DarkOneJSP3 or the packaged JScript Panel samples folder.
 
+[Back to contents](#contents)
+
 ## 3. Display, controls and InfoStack
+
+[Display errors](#display-reports-resetrenderedimages-is-unsupported) · [Optional buttons](#optional-button-no-longer-works-after-a-component-update) · [Tab settings](CONFIGURATION_GUIDE.md#tab-settings)
+
+### Display reports resetRenderedImages is unsupported
+
+The shared configuration and display scripts may be from different packages. [Restore the enhanced files](#restore-the-enhanced-files), including the `DarkOneJSP3` folder, then restart before trying a reset.
 
 ### Custom display accent changes Plain Font but not Dot Matrix
 
@@ -176,7 +235,11 @@ standard information icon through MB_ICONASTERISK in helpers.txt and does not
 define MB_ICONINFORMATION. A remaining error indicates mixed or cached script
 files.
 
+[Back to contents](#contents)
+
 ## 4. Playlists and queue
+
+[Playlist CPU use](#js-playlist-cpu-use-is-high) · [Queue editing](#scripted-queue-editing-commands-are-missing-or-disabled) · [Playlist settings](CONFIGURATION_GUIDE.md#6-main-js-playlist)
 
 ### JS Playlist scrolls in hard jumps
 
@@ -278,12 +341,18 @@ now deliberately starts the playlist source directly and may clear the queue.
 
 ### Queue Viewer reports jsp3EnhancedHandleSampleReset is undefined
 
+First [restore the enhanced files](#restore-the-enhanced-files). If only Queue still fails, check the wrapper imports.
+
 The DarkOneJSP3 Queue Viewer wrapper must import the component-local
 samples\shared\sample_defaults.js registry and
 samples\js\jsp3_enhanced_reset.js bridge before Queue Viewer initialises.
 Reload the supplied wrapper and restart foobar2000 if cached code remains.
 
+[Back to contents](#contents)
+
 ## 5. Quick Search and waveform
+
+[Search panel missing](#quick-search-is-missing-or-the-wrong-panel-appears) · [Waveform background](#waveform-background-does-not-match-the-host) · [Waveform CPU use](#waveform-playback-uses-more-cpu-than-desired)
 
 ### Quick Search is missing or the wrong panel appears
 
@@ -376,7 +445,11 @@ work better with slower or uncached waveform generation.
 Enable Force blank waveform when playback stops in the host menu and set
 Waveform Minibar to Playing, blank when stopped.
 
+[Back to contents](#contents)
+
 ## 6. Album Notes, AllMusic and MusicBrainz
+
+[Wrong edition](#album-notes-matched-the-wrong-release-or-edition) · [MusicBrainz](#musicbrainz-selected-the-wrong-artist) · [Last.fm requests](#lastfm-html-request-identity-and-browser-verification) · [Image formats](#lastfm-image-has-the-wrong-extension)
 
 ### Album Notes skips an expected source
 
@@ -500,7 +573,48 @@ Do not use a divider menu added to the generic Album Art JScript Panel. That
 cross-component notification path is not reliable. Restart or reload InfoStack
 and Main Columns if code was copied over while foobar2000 remained open.
 
+### Last.fm HTML request identity and browser verification
+
+In either Last.fm Bio variant, right-click the biography text and choose
+**Request identity > HTML services**. Select **JSP3 Enhanced Samples application**
+or **Google Chrome 150-style (experimental)**. This is the same shared HTML
+profile used by Album Notes; changing it affects both panels. The next Last.fm
+extra-info or image-gallery request uses the selected identity without a reload.
+The main biography still uses the Last.fm API and your API key; this menu changes
+HTML requests only.
+
+After changing identity, use **Force update** for biography extra info and
+**Download now** for images. A detected browser-verification response stops
+automatic image retries for that artist in the current session and preserves
+cached images and biography extra info. Manual downloads remain available.
+Changing headers may help compatibility but cannot execute a JavaScript browser
+challenge or guarantee that Last.fm will return a gallery.
+
+### Last.fm image has the wrong extension
+
+Some Last.fm images contain GIF data despite being offered as JPEGs. The image
+panel validates downloads and checks existing Last.fm cache signatures in short
+deferred steps, then corrects recognised extensions. Cached images are decoded
+when used for display. Unreadable images are excluded from
+the slideshow; a failed download remains eligible for the bounded retry policy.
+Custom image folders are not renamed. Existing destination files are never
+overwritten during correction.
+
+This identifies the image format; it does not add GIF animation. The panel uses
+a static decoded frame. Use the external-viewer double-click option to open an
+image in a viewer that supports animation.
+
+Signature inspection uses Windows ADO and FileSystemObject. If unavailable,
+blocked, read-only, or the image exceeds 32 MiB, a decodable image remains usable
+under its original filename and the console explains why correction was skipped.
+Checks are cached for the panel session; reload the panel after manually replacing
+an unreadable cached image.
+
+[Back to contents](#contents)
+
 ## 7. Finding panel menus and settings
+
+[Right-click reference](CONFIGURATION_GUIDE.md#menu-notation) · [Hidden artwork](#combined-sample-image-area-is-missing) · [Automatic downloads](#lastfm-combined-sample-does-not-download-images-automatically)
 
 ### Playlist Manager shows playlist operations instead of settings
 
@@ -544,40 +658,25 @@ Wallpaper. Blur and Light/Medium/Dark affect only the displayed-image backing.
 
 ### Last.fm combined sample does not download images automatically
 
-Confirm playback is active, Selection mode is Prefer now playing, Automatic
-downloads is enabled and either the foreground image or Image background is
-enabled. A visible panel requests the playing artist when its local image folder
-is empty. An active request is not duplicated; a failed or empty request can be
-retried up to three times with at least 30 seconds between attempts. Download
-now remains available for an immediate manual attempt.
+1. Check that panel 02 loads `Last.fm Bio + Images.txt`. The text-only version has no image area.
+2. Start playback, open **Biography** and set **Selection mode > Prefer now playing**.
+3. Enable **Automatic downloads** and turn on either **Display images** or **Image background**.
+4. If the artist folder is empty, keep the panel visible. Use **Download now** for an immediate attempt.
 
-No images downloaded means the local artist folder is empty and acquisition is
-not currently active. The image region centres Downloading images... while
-either the Last.fm page or its image files are still being retrieved. No images
-found - retrying... means a successful empty result will be tried again
-automatically; Image download failed - retrying... or Image download failed
-identifies a request, parsing or file failure rather than a confirmed empty
-artist page. Open the JScript Panel console for request starts, returned image
-counts, queued/saved paths, errors and the final saved/failed summary. Last.fm is
-temporarily unavailable - retrying... identifies a transport, 408/425/429 or 5xx
-failure before gallery parsing.
+| Message | What to do |
+| --- | --- |
+| `No images downloaded` | The local folder is empty and no download is running. Check the settings above. |
+| `Downloading images...` | Wait while the panel fetches the gallery or saves the image files. |
+| `No images found - retrying...` | Last.fm returned an empty gallery. Let the next automatic attempt finish. |
+| `Last.fm is temporarily unavailable - retrying...` | A connection problem or HTTP 408, 425, 429 or 5xx interrupted the request. Wait for the retry. |
+| `Image download failed - retrying...` or `Image download failed` | Open the console to see whether the request, gallery parsing or file save failed. |
 
-An HTTP 502 response with a 136-character body is Last.fm's minimal `502 Bad
-Gateway` page. It means the CDN could not obtain the artist gallery from the
-upstream service; it does not mean the artist has no images. The console reports
-the HTTP reason, response length, selected Content-Type/Last.fm/CDN headers and a
-short sanitised preview such as `502 Bad Gateway`. It remains eligible for the
-bounded automatic retry cadence.
+**If the artist has pictures on Last.fm**, open the JScript Panel console. Check the request status, image count, destination paths and final saved/failed totals.
 
-If the console reports `unrecognised image page`, Last.fm returned a response
-with a successful HTTP status that did not contain a readable gallery—commonly a
-temporary verification, consent or truncated page. Non-2xx responses are
-reported separately and never enter the gallery parser. Neither result is
-treated as proof that the artist has no images. The downloader retries eligible
-failures automatically when attempts remain and also uses a raw-markup fallback
-when the gallery is present but DOM conversion failed.
+- **`502 Bad Gateway`** means the server could not retrieve the gallery. Even a short 136-character error page can produce this message. The panel retries automatically if attempts remain.
+- **`unrecognised image page`** means the request succeeded but the panel could not read a gallery. The site may have returned a verification prompt, a consent page or only part of the page. The panel also checks the raw HTML if it cannot read the page structure. If the problem persists, [check request identity](#lastfm-html-request-identity-and-browser-verification).
 
-Repeated Download now clicks do not queue duplicate work while the same artist
+Repeated **Download now** clicks do not queue duplicate work while the same artist
 request is active. If Last.fm successfully returns no usable images, the panel
 shows No images available. Enable Hide if no images available to give that
 region back to the biography; the setting does not hide temporary failures, and
@@ -616,6 +715,8 @@ standalone sample.
 Right-click the narrow JSplitter spacer around the Waveform Minibar child. A
 right-click inside the waveform opens the native component's menu instead.
 
+[Back to contents](#contents)
+
 ## 8. Factory reset
 
 ### Factory reset appears to only reload panels
@@ -639,7 +740,44 @@ sample-default registry and neutral reset bridge. Behaviour reset restores their
 custom refresh and scroll settings; full reset also clears the playlist
 manager's saved scroll anchors.
 
+[Back to contents](#contents)
+
 ## 9. Performance and smoothness
+
+[Resizing](#slow-window-resizing) · [Image browsing](#image-browsing-responsiveness) · [Idle playlist](#playlist-remains-unusually-heavy-while-idle)
+
+### Slow window resizing
+
+If resizing feels slow, reset the statistics and repeat the drag with the same
+playlist. Check **Performance statistics** after each run. Compare horizontal,
+vertical and diagonal movement separately. Look for a high peak on a child
+move and check whether the corresponding panel was visible.
+
+If JS Playlist reports **no matching sample received**, show the playlist and
+try again. Verify that both package folders were merged into the active
+profile, including **samples/jsplaylist/main.js**, and restart foobar2000.
+The other controller statistics remain available without a playlist reply.
+
+### Image browsing responsiveness
+
+Rapid wheel movements are combined over an 80 ms pause so only the final selected
+image is loaded. The previous image stays visible during selection. After the
+selection lands, the slideshow interval restarts, giving that image a full cycle
+duration. The existing one-second scheduler advances on the first tick after
+that interval has elapsed; it never advances early. Up to three
+prepared images are cached with a 64 MiB estimated bitmap-pixel budget. Display
+copies are capped at 2048 pixels on the longest side; original files and external
+viewers retain the full resolution. Blur uses a copy no larger than 256 pixels,
+with the blur radius scaled to match. Cache entries are released when changing
+artists or unloading the panel.
+
+Folder refreshes preserve the selected image, and unreadable files no longer
+cause refreshes every three seconds. Signature checks run one file per deferred
+step and pause during wheel navigation. These timers do not create a background
+thread: first-time decoding of a large image can still briefly block the interface.
+The cache budget covers retained bitmaps, not temporary decoder memory or the
+total foobar2000 process. Reload the panel after externally replacing a cached
+image under the same filename.
 
 ### Playlist remains unusually heavy while idle
 
@@ -667,117 +805,20 @@ paint time every 120 frames. Disable profiling after testing.
 
 ## 10. Diagnostics to include in a bug report
 
-Include:
-- DarkOneJSP3 package version from build-info.json;
-- foobar2000, Columns UI, JScript Panel 3 and JSplitter versions;
-- the exact panel custom title and loaded wrapper or loader;
-- relevant [DarkOneJSP3] console output;
-- Album Notes Current source > Copy diagnostics output, when applicable;
-- whether the issue also occurs after a restart; and
-- any non-default property or component setting related to the affected area.
+[Open an issue](https://github.com/Pav-Osmolski/DarkOneJSP3/issues) and include the first console error as text. Remove API keys, account details and personal folder names before sharing logs or screenshots.
 
-## Missing icons or square symbols
+```text
+DarkOneJSP3 version (see DarkOneJSP3\build-info.json):
+foobar2000 version and architecture:
+Columns UI, JScript Panel and JSplitter versions:
+Affected panel title and script:
+Steps to reproduce:
+Expected result:
+Actual result and first console error:
+Does it happen after restarting?
+Relevant settings or recent changes:
+```
 
-The scripts prefer Segoe Fluent Icons and automatically use Segoe MDL2 Assets
-when Fluent is unavailable. The selected font supplies the scroll arrows,
-playlist/filter icons, rating stars and shared sample controls. With neither
-icon font available, simplified text symbols keep the controls readable.
+For Album Notes, include **Current source > Copy diagnostics** if available. For a performance issue, include the layout, the action that triggered the slowdown and the [performance statistics](CONFIGURATION_GUIDE.md#controller-diagnostics).
 
-Merge both package folders, including `user-components-x64/foo_jscript_panel3/helpers.txt`,
-then restart foobar2000 so saved entry scripts reload their helpers and rebuild
-cached icons. Installing Segoe Fluent Icons is optional if you prefer its look;
-restart foobar2000 after installing a font.
-
-Microsoft documents the compatible glyphs in its
-[Segoe MDL2 Assets icon reference](https://learn.microsoft.com/en-us/windows/apps/design/iconography/segoe-ui-symbol-font).
-
-## Last.fm HTML request identity and browser verification
-
-In either Last.fm Bio variant, right-click the biography text and choose
-**Request identity > HTML services**. Select **JSP3 Enhanced Samples application**
-or **Google Chrome 150-style (experimental)**. This is the same shared HTML
-profile used by Album Notes; changing it affects both panels. The next Last.fm
-extra-info or image-gallery request uses the selected identity without a reload.
-The main biography still uses the Last.fm API and your API key; this menu changes
-HTML requests only.
-
-After changing identity, use **Force update** for biography extra info and
-**Download now** for images. A detected browser-verification response stops
-automatic image retries for that artist in the current session and preserves
-cached images and biography extra info. Manual downloads remain available.
-Changing headers may help compatibility but cannot execute a JavaScript browser
-challenge or guarantee that Last.fm will return a gallery.
-
-Merge the updated shared sample files with foobar2000 closed, then restart.
-Existing Bio entry scripts can stay loaded; no FCL re-import is needed.
-
-### Last.fm image has the wrong extension
-
-Some Last.fm images contain GIF data despite being offered as JPEGs. The image
-panel validates downloads and checks existing Last.fm cache signatures in short
-deferred steps, then corrects recognised extensions. Cached images are decoded
-when used for display. Unreadable images are excluded from
-the slideshow; a failed download remains eligible for the bounded retry policy.
-Custom image folders are not renamed. Existing destination files are never
-overwritten during correction.
-
-This identifies the image format; it does not add GIF animation. The panel uses
-a static decoded frame. Use the external-viewer double-click option to open an
-image in a viewer that supports animation.
-
-Signature inspection uses Windows ADO and FileSystemObject. If unavailable,
-blocked, read-only, or the image exceeds 32 MiB, a decodable image remains usable
-under its original filename and the console explains why correction was skipped.
-Checks are cached for the panel session; reload the panel after manually replacing
-an unreadable cached image.
-
-### Image browsing responsiveness
-
-Rapid wheel movements are combined over an 80 ms pause so only the final selected
-image is loaded. The previous image stays visible during selection. After the
-selection lands, the slideshow interval restarts, giving that image a full cycle
-duration. The existing one-second scheduler advances on the first tick after
-that interval has elapsed; it never advances early. Up to three
-prepared images are cached with a 64 MiB estimated bitmap-pixel budget. Display
-copies are capped at 2048 pixels on the longest side; original files and external
-viewers retain the full resolution. Blur uses a copy no larger than 256 pixels,
-with the blur radius scaled to match. Cache entries are released when changing
-artists or unloading the panel.
-
-Folder refreshes preserve the selected image, and unreadable files no longer
-cause refreshes every three seconds. Signature checks run one file per deferred
-step and pause during wheel navigation. These timers do not create a background
-thread: first-time decoding of a large image can still briefly block the interface.
-The cache budget covers retained bitmaps, not temporary decoder memory or the
-total foobar2000 process. Reload the panel after externally replacing a cached
-image under the same filename.
-
-### JSplitter 4.4.8 and controller diagnostics
-
-If a controller reports an unsupported JSplitter version, install
-[JSplitter 4.4.8 or later](https://github.com/dima-lur/jsplitter/releases)
-and restart foobar2000.
-
-Run **TOOLS > Diagnostics > Installation health check** for missing sample
-helpers. Errors naming jsp3EnhancedHandleSampleReset, _combined_artwork,
-_album_notes or either playlist cadence reporter can occur after a component
-update overwrites enhanced samples. Check Preferences > Components for
-JScript Panel 3.8.5. Then close foobar2000 and merge both supplied folders
-again, including user-components-x64. Replace the supplied files and restart.
-
-Use **Panel status** after opening each layout. Check exact child titles and
-controller assignments for missing entries. Use **Performance statistics** and
-**Runtime bridge status** for timing and communication problems. Reports
-include JSplitter timings and, when available, JS Playlist resize statistics.
-Review console output before sharing it.
-The report stays local. Memory readings may overlap between panels.
-
-If resizing feels slow, reset the statistics and repeat the drag with the same
-playlist. Check **Performance statistics** after each run. Compare horizontal,
-vertical and diagonal movement separately. Look for a high peak on a child
-move and check whether the corresponding panel was visible.
-
-If JS Playlist reports **no matching sample received**, show the playlist and
-try again. Verify that both package folders were merged into the active
-profile, including **samples/jsplaylist/main.js**, and restart foobar2000.
-The other controller statistics remain available without a playlist reply.
+[Return to contents](#contents) · [Installation guide](INSTALLATION.md) · [Panel map](LAYOUT_AND_PANEL_MAP.md)

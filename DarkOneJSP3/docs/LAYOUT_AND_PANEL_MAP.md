@@ -2,9 +2,13 @@
 
 ## Purpose
 
-JSplitter controllers locate their children by exact Columns UI custom title.
-These DOJSP3.* titles are runtime identifiers, not merely visible labels.
-Capitalisation and hierarchy must match this document.
+Use this map to build a Columns UI layout or fix a **Child panel not found** error. For a new installation you can [import the supplied FCL](INSTALLATION.md#quick-setup-fcl-import) and use this page to check it.
+
+1. Match the parent and child order in the [layout tree](#exact-hierarchy-and-custom-titles). Each indent means “inside the panel above”.
+2. Copy the exact `DOJSP3.*` custom title, including capitals. Leave out the panel number and the word “optional”.
+3. Load the matching [JScript Panel entry](#jscript-panel-3-script-assignments) or [JSplitter loader](#jsplitter-loader-and-controller-assignments). The two lists use separate numbers.
+
+**Example** — The biography is JScript Panel **02** inside JSplitter **03**. Its custom title stays `DOJSP3.LastfmBio` even if you rename the visible tab or switch to the image version.
 
 ## Exact hierarchy and custom titles
 
@@ -35,6 +39,8 @@ Column
 
 ## JScript Panel 3 script assignments
 
+`<profile>` means your active foobar2000 profile. Paths beginning with `samples\` start inside `<profile>\user-components-x64\foo_jscript_panel3\`. Where a line contains `|`, load **one** of the two files.
+
 ```text
 01  samples\Smooth Playlist Manager.txt
 02  samples\Last.fm Bio.txt | samples\Last.fm Bio + Images.txt
@@ -51,15 +57,16 @@ Column
 13  <profile>\DarkOneJSP3\jscript\DarkOneJSP3 - Control Panel - Right.txt
 ```
 
-The `|` separator above means either script is a valid choice.
+| Panel | Text only | With images |
+| --- | --- | --- |
+| 02 · Biography | `Last.fm Bio.txt` | `Last.fm Bio + Images.txt` |
+| 04 · Album Notes | `Album Notes.txt` | `Album Notes + Album Art.txt` |
 
-Panel 02 (`DOJSP3.LastfmBio`) accepts `samples\Last.fm Bio.txt` or
-`samples\Last.fm Bio + Images.txt`. Panel 04 (`DOJSP3.AlbumNotes`) accepts
-`samples\Album Notes.txt` or `samples\Album Notes + Album Art.txt`.
-Choose one script per panel: the plain versions provide text, while the combined
-versions add images. Keep the same custom title and position for either choice.
+Keep the same custom title when switching. For panel 05, use the project’s Queue Viewer to edit the queue. The standalone sample is read-only outside DarkOneJSP3.
 
 ## JSplitter loader and controller assignments
+
+Open the `.txt` file from `<profile>\DarkOneJSP3\jsplitter\loaders`. The loader imports the matching `.js` controller automatically.
 
 ```text
 01  loaders\JSplitter 01 - Root.txt
@@ -83,18 +90,18 @@ versions add images. Keep the same custom title and position for either choice.
 
 ## Optional control-panel commands
 
-- DarkOneJSP3/Layout/Toggle, normally labelled LAYOUT, cycles through
-  InfoStack | ArtSpectrum | Playlist, ArtSpectrum | Playlist,
-  InfoStack | Playlist (Playlist priority) and Expanded InfoStack | Playlist
-  (InfoStack priority). The selected layout persists.
-- DarkOneJSP3/Visualiser/Toggle, normally labelled SPECTRUM, toggles the
-  spectrum panel.
-- DarkOneJSP3/InfoStack/Menu, normally labelled INFOSTACK, opens the locally
-  owned InfoStack navigation and configuration popup.
-- DarkOneJSP3/Tools/Menu, normally labelled TOOLS, opens the locally owned
-  DarkOne Tools popup. **Theme Manager** is its first item and selects the
-  optional seventh InfoStack child. The menu also owns the button appearance
-  settings used by both control panels.
+[Add a button](CONFIGURATION_GUIDE.md#optional-buttons) to either control panel using the exact command below.
+
+| Button | Command | What it does |
+| --- | --- | --- |
+| LAYOUT | `DarkOneJSP3/Layout/Toggle` | Cycle through four layouts. The choice persists. |
+| SPECTRUM | `DarkOneJSP3/Visualiser/Toggle` | Hide the spectrum to give Album Art the full panel, or show it again. |
+| INFOSTACK | `DarkOneJSP3/InfoStack/Menu` | Select an information page or change its tabs. |
+| TOOLS | `DarkOneJSP3/Tools/Menu` | Open Theme Manager, appearance, window and diagnostic controls. |
+
+The four layouts show all three columns, artwork and playlist, information and playlist with more space for the playlist, or information and playlist with more space for the information panel. Expanding the information panel preserves the tab font and height.
+
+In the artwork and playlist layout, hiding the spectrum gives Album Art a square area when space permits. Only the divider between the two visible columns remains.
 
 ## Title rules
 
@@ -115,7 +122,7 @@ PSS02 -> JSplitter 02: side columns align to the outer edges of the
          original one-third separator strips; the upper pair share a
          configurable colour while their geometry remains fixed
 PSS03 -> JSplitter 03: six original information pages plus the optional
-         v1.2 Theme Manager page and tab
+         Theme Manager page and tab
 PSS04 -> JSplitter 04: album artwork and spectrum placement
 PSS05 -> JSplitter 05: bottom controls, Quick Search and separators
 PSS06 -> JSplitter 06: display and waveform placement
@@ -124,14 +131,10 @@ PSS06 -> JSplitter 06: display and waveform placement
 The old PSS03 source mentioned a seventh child, but the actual DarkOne2021
 layout and tab row contained six information panels. DarkOneJSP3 preserves
 those six and uses an explicitly titled optional seventh child for Theme
-Manager; it does not infer or repurpose the stale legacy child.
+Manager.
 
 ## FCL note
 
-This panel map is the authoritative setup reference. The full package also
-contains an optional maintainer-exported FCL in DarkOneJSP3\fcl with one
-`DarkOneJSP3` layout using the scripted Queue Viewer and scripted Quick Search.
-Importing it is not the recommended first method and it remains
-installation-specific. Project tooling and hotfixes do not patch or generate
-the FCL. The updated bundled FCL includes Theme Manager. Add its child manually only
-when retaining an older layout that does not already contain it.
+The full package includes `DarkOneJSP3\fcl\DarkOneJSP3.fcl`. It contains one saved Columns UI layout with Quick Search, the editable Queue Viewer and Theme Manager. If the imported layout differs on your system, use the tree above to check each panel, then export a working local copy.
+
+[Check the installation](INSTALLATION.md#5-post-install-checklist) · [Troubleshoot a missing panel](TROUBLESHOOTING.md#2-layout-and-startup)

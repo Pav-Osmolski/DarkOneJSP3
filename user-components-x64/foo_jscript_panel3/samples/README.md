@@ -1,52 +1,41 @@
 # Enhanced JScript Panel 3 samples
 
-This directory contains the upgraded JScript Panel 3 sample suite distributed
-with DarkOneJSP3. The samples are also designed to work independently of the
-DarkOneJSP3 theme.
+Load a `.txt` entry from this folder into JScript Panel 3. Leave the `js` and `shared` subfolders in place. The entry scripts import their helpers from here.
+
+## Choose a sample
+
+| What you want | Entry in `samples` |
+| --- | --- |
+| Artist biography | `Last.fm Bio.txt` or `Last.fm Bio + Images.txt` |
+| Album notes from multiple sources | `Album Notes.txt` or `Album Notes + Album Art.txt` |
+| The legacy text entry or the dedicated AllMusic reader with art | `Allmusic Review.txt` or `Allmusic Review + Album Art.txt` |
+| Album cover on its own | `Album Art.txt` |
+| A list of playlists | `Smooth Playlist Manager.txt` |
+| Tracks in the selected playlist | `JS Playlist.txt` |
+| Standalone playback queue | `Queue Viewer.txt` (read-only) |
+
+For an editable queue in DarkOneJSP3, use `DarkOneJSP3\jscript\DarkOneJSP3 - Queue Viewer.txt`.
 
 ## Standalone use
 
-Copy or merge the supplied `foo_jscript_panel3` directory into the active
-`user-components-x64` location for JScript Panel 3. The `DarkOneJSP3` project
-directory is not required when using the sample entries on their own.
+1. Install JScript Panel 3.8.5 and restart foobar2000. Close it before copying files.
+2. Back up `helpers.txt` and `samples` inside your active `user-components-x64\foo_jscript_panel3` folder. Other layouts may share those files.
+3. Merge the supplied `user-components-x64\foo_jscript_panel3` folder into the matching location in that profile. Keep the installed component DLL.
+4. Start the player and load one top-level `.txt` sample in a JScript Panel 3 instance. If an imported helper is missing, check that you copied the entire supplied component folder.
 
-Back up the existing `foo_jscript_panel3\samples` directory first. These files
-are enhanced replacements for several stock samples and may be shared by more
-than one foobar2000 theme.
+You can use these entries without installing the DarkOneJSP3 layout. After a JScript Panel update, check that the enhanced helpers and samples are still present.
 
-## Compatibility guarantees
+## InfoStack panel choices
 
-- Existing sample filenames and internal import paths are preserved.
-- The long-standing `helpers.txt` import supplies guarded performance and UI
-  cadence fallbacks, allowing older saved JS Playlist and Smooth Playlist
-  Manager entry scripts to continue loading.
-- Current entries use component-local files under `samples\shared` and do not
-  import anything from `%fb2k_profile_path%DarkOneJSP3`.
-- Existing property names are retained, including legacy `DARKONEJSP3.*` keys,
-  so saved panel settings are not discarded.
-- Both `JSP3Enhanced.Reset.Properties` and the legacy
-  `DarkOneJSP3.Reset.Properties` reset notifications are accepted.
-- `samples\js\darkonejsp3_reset.js` is a generated, self-contained legacy
-  adapter containing the sample defaults and neutral bridge needed by saved
-  entries created before the standalone-sample refactor.
-- The legacy `_panel({ darkonejsp3_page_background: true })` option remains an
-  alias for `_panel({ enhanced_page_background: true })`.
+Panel 02 (`DOJSP3.LastfmBio`) accepts `samples\Last.fm Bio.txt` or
+`samples\Last.fm Bio + Images.txt`. Panel 04 (`DOJSP3.AlbumNotes`) accepts
+`samples\Album Notes.txt` or `samples\Album Notes + Album Art.txt`.
+Choose one script per panel: the plain versions provide text, while the combined
+versions add images. Keep the same custom title and position for either choice.
 
-## Principal upgraded samples
+## Show or hide artwork
 
-- JS Playlist
-- Smooth Playlist Manager
-- Album Notes, including the optional `Album Notes + Album Art.txt` composition
-- MusicBrainz
-- Last.fm Biography, its image-backed composition, and Artist/User Information
-- Properties
-- Queue Viewer — uses incremental `%queue_indexes%` discovery when run
-  standalone; `%queue_total%` allows non-empty scans to stop once all queue
-  positions have been found.
-
-DarkOneJSP3 adds coordinated layout, theme defaults and factory-reset controls
-on top of the same standalone sample implementations; it no longer owns their
-runtime dependencies.
+Right-click the text area to restore a hidden image. **Display images** or **Display album art** controls the foreground. **Image background** uses the artwork behind the whole panel. Turn it off if you want to see your page colour or wallpaper.
 
 ## Combined image layouts
 
@@ -97,11 +86,36 @@ It collapses the region only after a successful Last.fm response confirms that
 no usable artist images exist. Network and parsing failures stay visible, and a
 manual retry reveals the region while it is active.
 
-## InfoStack panel choices
+## Principal upgraded samples
 
-Panel 02 (`DOJSP3.LastfmBio`) accepts `samples\Last.fm Bio.txt` or
-`samples\Last.fm Bio + Images.txt`. Panel 04 (`DOJSP3.AlbumNotes`) accepts
-`samples\Album Notes.txt` or `samples\Album Notes + Album Art.txt`.
-Choose one script per panel: the plain versions provide text, while the combined
-versions add images. Keep the same custom title and position for either choice.
+- JS Playlist
+- Smooth Playlist Manager
+- Album Notes, including the optional `Album Notes + Album Art.txt` composition
+- MusicBrainz
+- Last.fm Biography, its image-backed composition, and Artist/User Information
+- Properties
+- Queue Viewer — uses incremental `%queue_indexes%` discovery when run
+  standalone; `%queue_total%` allows non-empty scans to stop once all queue
+  positions have been found.
 
+DarkOneJSP3 adds coordinated layout, theme defaults and factory-reset controls
+on top of the same standalone sample implementations; it no longer owns their
+runtime dependencies.
+
+## Compatibility guarantees
+
+- Existing sample filenames and internal import paths are preserved.
+- The long-standing `helpers.txt` import supplies guarded performance and UI
+  cadence fallbacks, allowing older saved JS Playlist and Smooth Playlist
+  Manager entry scripts to continue loading.
+- Current entries use component-local files under `samples\shared` and do not
+  import anything from `%fb2k_profile_path%DarkOneJSP3`.
+- Existing property names are retained, including legacy `DARKONEJSP3.*` keys,
+  so saved panel settings are not discarded.
+- Both `JSP3Enhanced.Reset.Properties` and the legacy
+  `DarkOneJSP3.Reset.Properties` reset notifications are accepted.
+- `samples\js\darkonejsp3_reset.js` is a generated, self-contained legacy
+  adapter containing the sample defaults and neutral bridge needed by saved
+  entries created before the standalone-sample refactor.
+- The legacy `_panel({ darkonejsp3_page_background: true })` option remains an
+  alias for `_panel({ enhanced_page_background: true })`.

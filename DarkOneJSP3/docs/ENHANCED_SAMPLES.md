@@ -1,57 +1,41 @@
 # Enhanced JScript Panel 3 Samples
 
-## Purpose
+For the full theme, follow the [installation guide](INSTALLATION.md). To use individual panels in another layout, choose an entry below and install the shared files once per profile.
 
-The user-components-x64 tree supplied with DarkOneJSP3 is now a standalone,
-upgraded JScript Panel 3 sample suite. The enhanced samples no longer require
-the DarkOneJSP3 project directory and can be used by other foobar2000 themes.
+## Choose a sample
+
+| What you want | Entry in `samples` |
+| --- | --- |
+| Artist biography | `Last.fm Bio.txt` or `Last.fm Bio + Images.txt` |
+| Album notes from multiple sources | `Album Notes.txt` or `Album Notes + Album Art.txt` |
+| The legacy text entry or the dedicated AllMusic reader with art | `Allmusic Review.txt` or `Allmusic Review + Album Art.txt` |
+| Album cover on its own | `Album Art.txt` |
+| A list of playlists | `Smooth Playlist Manager.txt` |
+| Tracks in the selected playlist | `JS Playlist.txt` |
+| Standalone playback queue | `Queue Viewer.txt` (read-only) |
+
+For an editable queue in DarkOneJSP3, use `DarkOneJSP3\jscript\DarkOneJSP3 - Queue Viewer.txt`.
 
 ## Installation outside DarkOneJSP3
 
-1. Close foobar2000.
-2. Back up the installed foo_jscript_panel3\samples directory and helpers.txt.
-3. Merge the supplied user-components-x64\foo_jscript_panel3 tree into the
-   active profile's user-components-x64 location.
-4. Load the desired top-level sample .txt file in a JScript Panel 3 instance.
+1. Install JScript Panel 3.8.5 and restart foobar2000. Close it before copying files.
+2. Back up `helpers.txt` and `samples` inside your active `user-components-x64\foo_jscript_panel3` folder. Other layouts may share those files.
+3. Merge the supplied `user-components-x64\foo_jscript_panel3` folder into the matching location in that profile. Keep the installed component DLL.
+4. Start the player and load one top-level `.txt` sample in a JScript Panel 3 instance. If an imported helper is missing, check that you copied the entire supplied component folder.
 
-The DarkOneJSP3 folder and its Columns UI layout are not required for standalone
-sample use.
+You can use these entries without installing the DarkOneJSP3 layout. After a JScript Panel update, check that the enhanced helpers and samples are still present.
 
-## Compatibility design
+## InfoStack panel choices
 
-- Existing sample filenames, module filenames, constructors and import paths are
-  retained.
-- helpers.txt carries guarded performance and UI-cadence fallbacks so themes
-  whose panel configuration still contains an older JS Playlist or Smooth
-  Playlist Manager entry script continue to receive the globals now used by the
-  upgraded internal modules.
-- JS Playlist detects DarkOneJSP3 Quick Search `Search for same` metadata only
-  when the project runtime bridge is present. Standalone use remains independent
-  and does not acquire a Quick Search dependency or extra context menu.
-- Current enhanced entries import reusable files from samples\shared rather
-  than %fb2k_profile_path%DarkOneJSP3\shared.
-- Existing DARKONEJSP3.*, JSPLAYLIST.* and SMOOTH.* property keys remain intact,
-  preserving saved settings.
-- The neutral JSP3Enhanced.Reset.Properties notification and the legacy
-  DarkOneJSP3.Reset.Properties notification are both supported.
-- darkonejsp3_reset.js is retained as a generated, self-contained legacy
-  adapter containing the sample defaults and neutral reset bridge required by
-  saved entries created before the standalone-sample refactor.
-- enhanced_page_background is the neutral _panel option;
-  darkonejsp3_page_background remains a supported alias.
-- Participating information pages expose a shared Colours menu with Dynamic,
-  Page background and Text controls. Dynamic uses the current artwork palette
-  without overwriting the saved fixed choices.
-- The same participating pages expose Playlist Manager-compatible Background
-  Wallpaper controls for the playing front cover or an independent custom
-  image, with optional blur and explicit native-resource cleanup.
-- DarkOneJSP3's Queue wrapper additionally opts into Selected background; the
-  generic standalone Queue entry retains its original selection appearance.
-- The standalone Queue Viewer deliberately uses its JScript Panel
-  `%queue_indexes%` discovery path and remains read-only. DarkOneJSP3's
-  project-specific wrapper instead enables the direct, writable JSplitter
-  queue bridge, while the component sample retains no project-folder runtime
-  dependency.
+Panel 02 (`DOJSP3.LastfmBio`) accepts `samples\Last.fm Bio.txt` or
+`samples\Last.fm Bio + Images.txt`. Panel 04 (`DOJSP3.AlbumNotes`) accepts
+`samples\Album Notes.txt` or `samples\Album Notes + Album Art.txt`.
+Choose one script per panel: the plain versions provide text, while the combined
+versions add images. Keep the same custom title and position for either choice.
+
+## Show or hide artwork
+
+Right-click the text area to restore a hidden image. **Display images** or **Display album art** controls the foreground. **Image background** uses the artwork behind the whole panel. Turn it off if you want to see your page colour or wallpaper.
 
 ## Combined image layouts
 
@@ -129,11 +113,40 @@ legacy helpers.txt fallbacks, neutral and legacy reset notifications, property
 compatibility, the optional page-background alias and generic context-menu
 routing without the colour helper loaded.
 
-## InfoStack panel choices
+## Compatibility design
 
-Panel 02 (`DOJSP3.LastfmBio`) accepts `samples\Last.fm Bio.txt` or
-`samples\Last.fm Bio + Images.txt`. Panel 04 (`DOJSP3.AlbumNotes`) accepts
-`samples\Album Notes.txt` or `samples\Album Notes + Album Art.txt`.
-Choose one script per panel: the plain versions provide text, while the combined
-versions add images. Keep the same custom title and position for either choice.
+- Existing sample filenames, module filenames, constructors and import paths are
+  retained.
+- helpers.txt carries guarded performance and UI-cadence fallbacks so themes
+  whose panel configuration still contains an older JS Playlist or Smooth
+  Playlist Manager entry script continue to receive the globals now used by the
+  upgraded internal modules.
+- JS Playlist detects DarkOneJSP3 Quick Search `Search for same` metadata only
+  when the project runtime bridge is present. Standalone use remains independent
+  and does not acquire a Quick Search dependency or extra context menu.
+- Current enhanced entries import reusable files from samples\shared rather
+  than %fb2k_profile_path%DarkOneJSP3\shared.
+- Existing DARKONEJSP3.*, JSPLAYLIST.* and SMOOTH.* property keys remain intact,
+  preserving saved settings.
+- The neutral JSP3Enhanced.Reset.Properties notification and the legacy
+  DarkOneJSP3.Reset.Properties notification are both supported.
+- darkonejsp3_reset.js is retained as a generated, self-contained legacy
+  adapter containing the sample defaults and neutral reset bridge required by
+  saved entries created before the standalone-sample refactor.
+- enhanced_page_background is the neutral _panel option;
+  darkonejsp3_page_background remains a supported alias.
+- Participating information pages expose a shared Colours menu with Dynamic,
+  Page background and Text controls. Dynamic uses the current artwork palette
+  without overwriting the saved fixed choices.
+- The same participating pages expose Playlist Manager-compatible Background
+  Wallpaper controls for the playing front cover or an independent custom
+  image, with optional blur and explicit native-resource cleanup.
+- DarkOneJSP3's Queue wrapper additionally opts into Selected background; the
+  generic standalone Queue entry retains its original selection appearance.
+- The standalone Queue Viewer deliberately uses its JScript Panel
+  `%queue_indexes%` discovery path and remains read-only. DarkOneJSP3's
+  project-specific wrapper instead enables the direct, writable JSplitter
+  queue bridge, while the component sample retains no project-folder runtime
+  dependency.
 
+[Panel assignments](LAYOUT_AND_PANEL_MAP.md) · [Image troubleshooting](TROUBLESHOOTING.md#lastfm-combined-sample-does-not-download-images-automatically)

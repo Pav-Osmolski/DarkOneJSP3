@@ -2,17 +2,49 @@
 
 ## Scope
 
-The validator passed **58 behavioural suites** and audited **236 files**
-with **zero warnings**. The maintainer reported smoother resizing in
-foobar2000 with no issues during testing. This was a qualitative check.
+**58 behavioural suites passed. The validator audited 236 files with zero warnings.** The FCL is excluded from the audit. Packaging checks that its bytes match the supplied file.
 
-This report covers the files evaluated by the bundled release validator. Its
-scope includes package structure, runtime scripts, configuration and reset
-behaviour, metadata, documentation and intentional compatibility mirrors. The
-maintainer-managed DarkOneJSP3.fcl is deliberately excluded from inspection,
-validation and the audited-file count.
+The maintainer reported smoother resizing with no issues during testing. This is a qualitative observation. The tests below use simulated panels and cannot measure end-to-end window responsiveness.
+
+| Task | Where to look |
+| --- | --- |
+| Investigate an error in foobar2000 | [Troubleshooting](TROUBLESHOOTING.md) |
+| Reproduce the automated checks | [Run the checks](#run-the-checks) |
+| Review the layout and script contracts | [Package and script checks](#package-and-script-checks) |
+| Test changing a theme | [Theme Apply](#acknowledged-theme-apply-regression-coverage) |
+| Check window resizing | [Resize regression checks](#resize-regression-checks) |
+| Check a release archive | [Packaging checks](#release-and-validator-regression-checks) |
+
+## Run the checks
+
+Use Python and Node.js from the clean package root. The wiki should be in a sibling directory named `wiki`. To check only the build, run `python DarkOneJSP3/tools/validate_release.py .`.
+
+To validate both source trees and run the validator's own mutation tests:
+
+```text
+python DarkOneJSP3/tools/validate_release.py . --wiki ../wiki
+python DarkOneJSP3/tools/test_validation.py
+```
+
+To produce the full and Wiki ZIPs plus a per-file SHA-256 report:
+
+```text
+python DarkOneJSP3/tools/build_release.py . --wiki ../wiki --output ../release-output
+```
+
+The output directory must be outside both source trees and must not already
+contain these output files. The builder validates both trees and the actual ZIP
+members, copying the optional FCL unchanged. Ordering, timestamps and permissions
+are normalised; byte-identical builds assume the same Python/zlib toolchain.
+Update the reviewed inventory explicitly when adding or removing release files.
+
+These are offline static and mocked-host tests. Native Windows/foobar2000 visual
+rendering, rapid resize behaviour and live provider requests still require a
+manual smoke test before public release.
 
 ## Checks
+
+### Panel APIs, controls and menus
 
 - JSP3 3.8.5 API validation scans every DarkOneJSP3/JSP3 sample script and
   rejects known host/API mix-ups including legacy `fb.GetQueryItems()`, the
@@ -86,6 +118,9 @@ validation and the audited-file count.
   notification payload is deliberately ignored so it cannot recreate cross-panel
   popup ownership; selected-action payloads and existing LAYOUT/SPECTRUM
   view-command semantics remain supported.
+
+### Playlist scrolling and search
+
 - JS Playlist visible rows cache selection state and the current playback
   location outside paint/mouse hot paths; sequential viewport changes reuse
   surviving row objects and pre-resolved column geometry.
@@ -95,7 +130,7 @@ validation and the audited-file count.
 - Control-panel resize callbacks update existing button and volume-knob geometry
   rather than recreating interaction objects, while unchanged control and
   InfoStack fonts are retained by effective-key caches.
-- Quick Search 0.1.21 colour tests verify the shared six-mode DarkOne
+- Quick Search colour tests verify the shared six-mode DarkOne
   palette, one-time migration from the previous Default/Custom background model and live
   Transparent / inherit parent resolution against Bottom-area state for both
   Normal and Error backgrounds. They also require the full panel and input field
@@ -121,6 +156,9 @@ validation and the audited-file count.
   PowerShell/file-dialog prototype path. JS Playlist bridge tests verify
   standalone absence, malformed/duplicate tag sanitisation, multi-field context
   evaluation and Search-for-same notification payloads.
+
+### Queue editing and playback
+
 - The project Queue Viewer consumes a versioned file-backed state produced by
   the always-running root JSplitter through `plman.GetPlaybackQueueContents()`.
   Valid bridge generations are applied without evaluating `%queue_indexes%` or
@@ -146,6 +184,9 @@ validation and the audited-file count.
   queue-state writes use bounded publication retries without falsely advancing
   the published generation, and the Queue Viewer waits for an acknowledged
   generation instead of accepting older bridge state.
+
+### Information pages and artwork
+
 - Shared information-page colour tests exercise the complete Colours hierarchy,
   unique command IDs, remembered page/text choices, Dynamic artwork palette
   activation and restoration after Dynamic is disabled. Queue Viewer tests add
@@ -191,6 +232,9 @@ validation and the audited-file count.
   tab-area height.
 - Album Art blur work is deferred until a blur-using layout paints, generated
   once per source and cancelled/disposed safely on metadata changes or unload.
+
+### Bottom controls, waveform and theme coordination
+
 - Bottom-area state is shared through js_data\darkonejsp3.bottom-area-state.txt
   so the three JScript Panel instances and the Bottom Controls JSplitter host do
   not depend on cross-component NotifyOthers delivery. Legacy state stored under
@@ -294,6 +338,9 @@ validation and the audited-file count.
   immediate keyboard selection and cancel pending work on metadata changes or
   script unload. Script unload also explicitly disposes active normal and blurred
   Direct2D bitmaps.
+
+### Package and script checks
+
 - The repository README contains a dedicated Enhanced Sample Library section
   and a direct link to the distributed ENHANCED_SAMPLES.md guide. Requirements
   and panel-map documentation retain the intended component set and identify the
@@ -370,6 +417,9 @@ validation and the audited-file count.
   Manager roundness control is executed through every TOOLS-equivalent preset
   plus a custom percentage, and the internal automatic sentinel is required to
   render descriptively.
+
+### Repainting and resource use
+
 - Demand-driven repaint schedulers coalesce requests, stop when idle and retain
   pending repaint work while a panel is hidden.
 - Volume-knob dragging coalesces rapid mouse input, applies the first value
@@ -417,6 +467,9 @@ validation and the audited-file count.
   and JSplitter receivers without applying defaults or reloading. Waveform
   blanking and reveal delay are validated as behaviour settings, while the Host
   background remains appearance-only.
+
+### Startup, tab controls and colour pickers
+
 - Startup settings remain owned by the root controller. TOOLS reads the
   published root state and forwards selected set, preview and restore commands
   through the established view bridge while preserving reveal timing and
@@ -459,7 +512,10 @@ validation and the audited-file count.
   so the 100 ms runtime bridge cannot reread one invalid payload indefinitely.
 - Reset, Quick Search and bottom-area command tests apply the same one-observation
   retirement rule, and Quick Search accepts only its current v3 transient shape.
-- Album Art 0.1.4 tests require both Panel sizing modes and the full-height square
+
+### Artwork and online sources
+
+- Album Art tests require both Panel sizing modes and the full-height square
   crop geometry while preserving the existing image-aspect controls. Explicit
   combined-text mode is runtime-tested without changing legacy automatic
   AllMusic composition detection.
@@ -511,6 +567,9 @@ validation and the audited-file count.
   account explicitly for the arrow control's two-pixel top inset. Last.fm's
   bottom control is required to paint, and its text height is bounded from the
   final header-aware Y position so the down arrow cannot fall outside the panel.
+
+### Scroll performance and cleanup
+
 - JS Playlist scrollbar dragging uses a dedicated demand-driven latest-target
   frame loop with time-based interpolation. Runtime tests simulate 16 ms mouse
   callbacks and verify that 8 ms renders two distinct intermediate frames while
@@ -538,6 +597,9 @@ validation and the audited-file count.
 - Playlist Manager clears all tracked timers during script unload.
 - Public documentation uses current project identifiers and contains only the
   current package version outside CHANGELOG.md.
+
+### Documentation and support links
+
 - Installation guidance contains the complete Enhanced Spectrum Analyser and
   Waveform Minibar reference settings, including their processing, timing,
   colour, transparency, playback-rate and anti-aliasing values.
@@ -591,32 +653,9 @@ validation and the audited-file count.
 - Shared Markdown checks cover named component links, headings, local links and
   anchors, fenced examples, Wiki inventory and configuration menu coverage.
   Migration/layout examples are compared between the full docs and Wiki.
-- Eleven offline validator tests exercise broken geometry, missing fade disposal,
+- Offline validator tests exercise broken geometry, missing fade disposal,
   invalid nested syntax, malformed metadata, incorrect manifests, extra files,
   Markdown failures, timer leakage, console noise and archive-member rejection.
-
-To validate both source trees and run the validator's own mutation tests:
-
-```text
-python DarkOneJSP3/tools/validate_release.py . --wiki ../wiki
-python DarkOneJSP3/tools/test_validation.py
-```
-
-To produce the full and Wiki ZIPs plus a per-file SHA-256 report:
-
-```text
-python DarkOneJSP3/tools/build_release.py . --wiki ../wiki --output ../release-output
-```
-
-The output directory must be outside both source trees and must not already
-contain these output files. The builder validates both trees and the actual ZIP
-members, copying the optional FCL unchanged. Ordering, timestamps and permissions
-are normalised; byte-identical builds assume the same Python/zlib toolchain.
-Update the reviewed inventory explicitly when adding or removing release files.
-
-These are offline static and mocked-host tests. Native Windows/foobar2000 visual
-rendering, rapid resize behaviour and live provider requests still require a
-manual smoke test before public release.
 
 ## Acknowledged Theme Apply regression coverage
 
@@ -640,15 +679,9 @@ and withholding the wider theme broadcast until paint completion. Tests reject
 fallback polling that bypasses a failed acknowledgement. Timer and release-file
 failures retain bounded recovery rather than leaving Apply waiting indefinitely.
 
-The seven-Apply recording still showed child-panel spreads of up to 50 ms and
-exposed backing delays of approximately 217Ã¢â‚¬â€œ283 ms in the previous build.
-The latest implementation removes competing local commit timers, reduces
-resource rebuilds and postpones potentially expensive wider theme delivery
-until bottom paint callbacks complete. Automated host mocks verify ordering
-and state transitions; they do not model Windows message scheduling or GPU
-presentation. Native validation of this build remains outstanding.
+The checks cover the order of theme updates and the state each panel should display. Windows schedules the final paint. Verify the result in the player by switching themes repeatedly and watching the bottom controls.
 
-## Result
+## Theme and playlist results
 
 Playback-time refresh tests require JS Playlist colour changes to preserve
 scroll/selection state and avoid wallpaper reload or layout reconstruction.
@@ -691,7 +724,7 @@ length rejection and Save as/JSON reload with Unicode and quoted text. Both
 bundled presets pass theme-format validation. Protocol fixtures explicitly set
 the custom colours they exercise, independent of preset appearance choices.
 
-## Reader compatibility rebuild verification
+## Reader compatibility checks
 
 The reader compatibility checks cover text-only page theme application and
 capture, AllMusic artwork property isolation, and capability replies. Theme
