@@ -65,17 +65,15 @@ function oPlaylistManager() {
 		this.w = w;
 		this.h = h;
 
-		if (cPlaylistManager.visible) {
-			this.woffset = this.w;
-		} else {
-			this.woffset = 0;
-		}
+		if (!cPlaylistManager.hscroll_interval) this.woffset = cPlaylistManager.visible ? this.w : 0;
 
 		this.totalRows = Math.floor((h - cPlaylistManager.rowHeight - (cPlaylistManager.showStatusBar ? cPlaylistManager.statusBarHeight : 0)) / cPlaylistManager.rowHeight);
-		this.offset = 0;
+		this.totalRows = Math.max(0, this.totalRows);
+		this.max = Math.min(this.rowTotal || 0, this.totalRows);
+		this.offset = Math.min(this.offset || 0, Math.max(0, (this.rowTotal || 0) - this.totalRows));
 
 		// scrollbar resize
-		this.scrollbar.reSize(this.x - this.woffset + this.w - cScrollBar.width, this.y + cPlaylistManager.rowHeight, cScrollBar.width, this.h - cPlaylistManager.rowHeight - (cPlaylistManager.showStatusBar ? cPlaylistManager.statusBarHeight : 0), 0, cPlaylistManager.rowHeight, this.offset);
+		this.scrollbar.reSize(this.x - this.woffset + this.w - cScrollBar.width, this.y + cPlaylistManager.rowHeight, cScrollBar.width, this.h - cPlaylistManager.rowHeight - (cPlaylistManager.showStatusBar ? cPlaylistManager.statusBarHeight : 0), this.rowTotal || 0, cPlaylistManager.rowHeight, this.offset);
 		if (this.scrollbar.visible) {
 			this.scrollbarWidth = this.scrollbar.w;
 		} else {

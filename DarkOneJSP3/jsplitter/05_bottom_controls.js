@@ -243,9 +243,11 @@ function broadcastBottomAreaGeometry() {
                 bottomAreaGeometryQuickSearchTop
             )
         );
-    } catch (e) {}
+        return true;
+    } catch (e) { return false; }
 }
 
+var lastGeometryBroadcast = null;
 function publishBottomAreaGeometry(height, displayTop, quickSearchTop) {
     var serialised = serialiseBottomAreaGeometry(height, displayTop, quickSearchTop);
     var parts = serialised.split('|');
@@ -260,7 +262,9 @@ function publishBottomAreaGeometry(height, displayTop, quickSearchTop) {
             bottomAreaGeometrySnapshot = serialised;
         }
     }
-    broadcastBottomAreaGeometry();
+    if (serialised !== lastGeometryBroadcast) {
+        if (broadcastBottomAreaGeometry()) lastGeometryBroadcast = serialised;
+    } else if (typeof controllerCount === 'function') controllerCount('geometryBroadcastsSkipped');
     return serialised;
 }
 
@@ -901,6 +905,9 @@ function syncViewCommandFile() {
     }
     lastViewCommandId = command.id;
     var payload = DarkOneViewBridge.serialiseNotification(command.command, command.anchorX);
+    if (payload && /^diagnostics(?:-|$)/.test(command.command) && command.anchorX === null) {
+        payload += '|' + command.id;
+    }
     if (payload) {
         try { window.NotifyOthers(DarkOneViewBridge.notification, payload); } catch (e) {}
     }

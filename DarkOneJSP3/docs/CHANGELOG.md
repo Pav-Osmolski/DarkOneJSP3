@@ -1,5 +1,24 @@
 # DarkOneJSP3 Changelog
 
+## v1.4.1 - Window resizing and performance statistics
+
+- JS Playlist skips closed settings pages and the playlist flyout during
+  resizing. Opening either uses the latest panel dimensions. Open settings
+  retain edits and scroll position during a drag.
+- Reuse visible playlist items, header buttons and scrollbar graphics. Keep
+  the current scroll position within the new bounds as the viewport changes.
+- Avoid repeated scroll restoration in Smooth Playlist Manager, redundant
+  artwork layouts and bottom-area messages, and repeated font measurements
+  in Quick Search and Display.
+- Keep panel placement and tab hit targets current during a drag. Combine
+  secondary InfoStack updates and use the latest width when the drag ends.
+- Add per-child move timings and JS Playlist resize counters to
+  **TOOLS > Diagnostics > Performance statistics**.
+- The resize fixes span **DarkOneJSP3** and **user-components-x64**. Merge both
+  folders when upgrading. The FCL and panel map are unchanged, so you can keep
+  your existing layout without re-importing the FCL.
+- Requirements remain JSplitter 4.4.8 or later and JScript Panel 3.8.5.
+
 ## v1.4.0 - Layout, diagnostics and window controls
 
 - Require JSplitter 4.4.8 or later. JScript Panel 3.8.5 and the layout are unchanged.

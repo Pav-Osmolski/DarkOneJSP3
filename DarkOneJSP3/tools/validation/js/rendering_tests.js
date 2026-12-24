@@ -1410,8 +1410,11 @@ suite("bottom-area cross-host state", function () {
         throw new Error('First bottom-area initialisation did not resolve appearance exactly once');
     const firstQueryCount = firstPaintPanel.notifications.filter(
         item => item[0] === 'DarkOneJSP3.BottomArea.Query').length;
+    const geometryReads = readCounts[GEOMETRY_STATE] || 0;
     firstPaintPanel.api.request();
     firstPaintPanel.api.request();
+    if ((readCounts[GEOMETRY_STATE] || 0) !== geometryReads)
+        throw new Error('Flat background reread unused gradient geometry during resize');
     if ((readCounts[NEW_STATE] || 0) !== readsBeforeFirstInit + 1)
         throw new Error('Repeated panel resize requests reread the bottom-area state file');
     if (firstPaintPanel.notifications.filter(
@@ -4444,4 +4447,469 @@ suite('Window command bridge, diagnostics dialog and sample health',function(){
     c.on_paint({FillSolidRect(){},GdiDrawText(){}});
     c.on_key_down(39);assert.strictEqual(c.selected,2);
     c.on_key_down(27);assert(closed);
+});
+
+suite('Playlist resize, live settings and flyout', function () {
+    const assert = require('assert');
+    const fs = require('fs'),
+        vm = require('vm'),
+        src = (name) =>
+            fs.readFileSync(
+                __path('user-components-x64/foo_jscript_panel3/samples/jsplaylist/' + name + '.js'),
+                'utf8'
+            );
+    let counts = {};
+    function count(k) {
+        counts[k] = (counts[k] || 0) + 1;
+    }
+    let gr = new Proxy({}, { get: (_, key) => () => count(key) });
+    const c = vm.createContext({
+        utils: {
+            CreateImage(w, h) {
+                count('create');
+                return {
+                    GetGraphics() {
+                        return gr;
+                    },
+                    ReleaseGraphics() {},
+                    Resize() {
+                        count('resize');
+                    }
+                };
+            }
+        },
+        button: function () {
+            this.h = 32;
+            this.update = function () {};
+        },
+        oInputbox: function () {
+            count('input');
+        },
+        scale: (x) => 2 * x,
+        setAlpha: (a) => a,
+        DarkOnePerformance: { dispose() {}, disposeUnique() {} },
+        g_z16: 32,
+        g_z2: 4,
+        g_colour_text: 0xffffffff,
+        g_colour_background: 0,
+        g_font_12: {},
+        g_font_12_bold: {},
+        g_font_fluent_12: {},
+        g_font_fluent_40: {},
+        chars: {},
+        p: {
+            headerBar: { columns: Array(7).fill({ label: 'a', align: 0, percent: 12 }) },
+            list: { groupby: Array(5).fill({ label: 'g', expandedHeight: 3, showCover: true }), h: 900 }
+        },
+        cScrollBar: { width: 32, buttonType: { up: 0, down: 1, cursor: 2 } },
+        cTopBar: { visible: true },
+        cHeaderBar: { height: 48, locked: true, borderWidth: 2 },
+        cGroup: { pattern_idx: 0 },
+        cSettings: { topBarHeight: 88, rowHeight: 60, tabPaddingWidth: 20, visible: false },
+        cPlaylistManager: { rowHeight: 48, statusBarHeight: 50, visible: false },
+        properties: { wallpapertype: 0 },
+        ww: 990,
+        wh: 1190,
+        plman: {
+            PlaylistCount: 124,
+            GetPlaylistName(i) {
+                count('lookup');
+                return 'pl' + i;
+            }
+        },
+        blendColours: () => 0
+    });
+    vm.runInContext(
+        'String.prototype.calc_width2=function(){return 100};' +
+            src('scrollbar') +
+            '\n' +
+            src('settings') +
+            '\n' +
+            src('playlistmanager') +
+            '\np.settings=new oSettings();p.playlistManager=new oPlaylistManager();',
+        c
+    );
+    Object.assign(c, {
+        cList: {},
+        cRow: { default_playlist_h: 24 },
+        g_init_on_size: true,
+        reset_free_wheel_scroll() {}
+    });
+    Object.assign(c.p, { topBar: { h: 100, setSize() {} }, scrollbar: { setSize() {}, setCursor() {} } });
+    Object.assign(c.p.headerBar, { setSize() {}, calculateColumns() {}, h: 48 });
+    Object.assign(c.p.list, { setSize() {}, setItems() {} });
+
+    const main = src('main'),
+        listSource = src('playlist');
+    const fn = (s, n) => s.match(new RegExp('function ' + n + '\\([^]*?\\n\\}'))[0];
+    const method = (n) => listSource.match(new RegExp('this\\.' + n + ' = function[^]*?\\n\\t\\}'))[0];
+    const list = c.p.list;
+    Object.assign(c, {
+        window: { Width: 990, Height: 1190 },
+        oItem: function (i, t, h, track, group, idx, height, delta) {
+            Object.assign(this, {
+                row_index: i,
+                type: t,
+                track_index: track,
+                group_index: group,
+                groupRowDelta: delta
+            });
+        }
+    });
+    Object.assign(c.cTopBar, { height: 98 });
+    Object.assign(c.cPlaylistManager, { width: 320 });
+    Object.assign(c.p.headerBar, { button: { update() {} } });
+    Object.assign(list, {
+        handleList: { GetItem: (i) => i },
+        getTrackId(i) {
+            this.s_groupheader_line_id = -1;
+            this.s_group_id = 0;
+            this.s_track_id = i;
+        },
+        groups: [{ start: 0 }],
+        offset: 40,
+        totalRows: 500,
+        refreshSelectionCache() {},
+        items: []
+    });
+    vm.runInContext(
+        [
+            fn(listSource, 'get_playlist_viewport_row_load_count'),
+            '(function(){' +
+                ['setSize', 'getViewportRowsToLoad', 'itemKey', 'setItems'].map(method).join(';\n') +
+                '}).call(p.list);',
+            'p.scrollbar=new PlaylistScrollBar();',
+            main.slice(
+                main.indexOf('function new_playlist_resize_stats'),
+                main.indexOf('function DrawCover')
+            ),
+            ...[
+                'resize_panels',
+                'togglePlaylistManager',
+                'get_free_scroll_max_px',
+                'apply_free_wheel_position'
+            ].map((n) => fn(main, n))
+        ].join('\n'),
+        c
+    );
+    c.resize_panels(true);
+    const oldItems = list.items;
+    counts = {};
+    for (let i = 1; i <= 120; i++) {
+        c.window.Width += 2;
+        c.on_size();
+    }
+    assert.strictEqual(list.items, oldItems);
+    assert.strictEqual(c.g_resize_stats.calls, 120);
+    assert.strictEqual(c.g_resize_stats.imageBuilds, 0);
+    assert.strictEqual(c.g_resize_stats.imageHits, 240);
+    assert.strictEqual(c.p.settings.pages.length, 0);
+    assert.deepStrictEqual(counts, {});
+    c.on_size();
+    assert.strictEqual(c.g_resize_stats.duplicates, 1);
+    c.window.Height += 96;
+    c.on_size();
+    assert.strictEqual(list.offset, 40);
+    assert.strictEqual(list.items[0], oldItems[0]);
+    assert.strictEqual(list.items.length, oldItems.length + 2);
+    assert.strictEqual(c.g_resize_stats.created, 2);
+    assert.strictEqual(c.g_resize_stats.reused, oldItems.length);
+    c.apply_free_wheel_position(40 * 48 + 13, true, true);
+    c.window.Width++;
+    c.on_size();
+    assert.strictEqual(c.cList.free_scroll_offset, 13);
+    c.cList.free_scroll_target = 500 * 48;
+    c.window.Height = 26000;
+    c.on_size();
+    assert.strictEqual(list.offset, 0);
+    assert.strictEqual(c.cList.free_scroll_target, 0);
+    c.window.Height = 920;
+    c.on_size();
+    c.p.settings.setSize(0, 0, c.ww, c.wh);
+    c.cSettings.visible = true;
+    const page = c.p.settings.pages[2],
+        box = page.elements.find((e) => e.objType === 'TB');
+    box.inputbox.text = 'unsaved';
+    const before = box.w;
+    counts = {};
+    c.window.Width += 60;
+    c.on_size();
+    assert.strictEqual(box.w, before + 60);
+    assert.strictEqual(box.inputbox.w, box.w);
+    assert(page.elements.includes(box) && box.inputbox.text === 'unsaved');
+    assert.deepStrictEqual(counts, {});
+    c.cSettings.visible = false;
+    c.window.SetInterval = () => 123;
+    c.togglePlaylistManager();
+    const fly = c.p.playlistManager;
+    assert.strictEqual(fly.x, c.ww);
+    assert.strictEqual(fly.playlists.length, 124);
+    fly.woffset = 50;
+    counts = {};
+    c.window.Width += 33;
+    c.on_size();
+    assert.strictEqual(fly.woffset, 50);
+    assert.strictEqual(fly.x, c.ww);
+    c.cPlaylistManager.visible = true;
+    c.cPlaylistManager.hscroll_interval = false;
+    fly.offset = 18;
+    c.window.Height += 50;
+    c.on_size();
+    assert.strictEqual(fly.offset, 18);
+    assert.strictEqual(counts.lookup, undefined);
+    const image = c.p.scrollbar.upImage_normal;
+    c.g_colour_text = 0;
+    c.p.scrollbar.setButtons();
+    assert.notStrictEqual(image, c.p.scrollbar.upImage_normal);
+});
+
+suite('InfoStack burst scheduling and final geometry', function () {
+    const fs = require('fs'),
+        vm = require('vm'),
+        assert = require('assert');
+    const pending = new Map();
+    let id = 0,
+        layout = 0,
+        flush = 0,
+        query = 0,
+        menu = 0,
+        lastWidth = 0;
+    const source = fs.readFileSync(__path('DarkOneJSP3/jsplitter/03_info_stack_tabs.js'), 'utf8');
+    const c = vm.createContext({
+        startupReadiness: { isReady: () => true },
+        controllerCount() {},
+        darkOneControllerRuntime: { hidden: () => false },
+        themeManagerResolveTimer: 0,
+        setTimeout(f, ms) {
+            pending.set(++id, { f, ms });
+            return id;
+        },
+        clearTimeout(k) {
+            pending.delete(k);
+        },
+        requestInfoStackDividerState() {
+            query++;
+        },
+        publishInfoStackMenuState() {
+            menu++;
+        },
+        refreshInfoWidth() {
+            lastWidth = c.mainAreaWidth;
+            flush++;
+        },
+        layoutInfoStack() {
+            layout++;
+        }
+    });
+    const fn = (n) => source.match(new RegExp('function ' + n + '\\([^]*?\\n\\}'))[0];
+    vm.runInContext(
+        'var ww,wh,infoResizeTimer=0,infoResizePending=false,infoWidthTimer=0;\n' +
+            ['on_size', 'scheduleInfoWidth', 'on_script_unload'].map(fn).join('\n'),
+        c
+    );
+    for (let i = 0; i < 120; i++) {
+        c.on_size(600 + i, 450 + i);
+        c.mainAreaWidth = 1200 + i;
+        c.scheduleInfoWidth();
+    }
+    assert.deepStrictEqual([layout, c.ww, c.wh, query, menu, pending.size], [120, 719, 569, 1, 1, 2]);
+    for (const [key, { f }] of pending) {
+        pending.delete(key);
+        f();
+    }
+    assert.deepStrictEqual([flush, lastWidth, query, menu, pending.size], [1, 1319, 2, 2, 0]);
+    c.on_size(900, 400);
+    c.scheduleInfoWidth();
+    c.on_script_unload();
+    assert.strictEqual(pending.size, 0);
+});
+
+suite('On-demand resize diagnostics and reset', function () {
+    const fs = require('fs'),
+        vm = require('vm'),
+        assert = require('assert'),
+        read = (p) => fs.readFileSync(__path(p + '.js'), 'utf8');
+    const main = read('user-components-x64/foo_jscript_panel3/samples/jsplaylist/main');
+    const files = new Map();
+    let forwarded = 0;
+    const c = vm.createContext({
+        fb: { ProfilePath: '', Window: {} },
+        window: {
+            NotifyOthers(n, data) {
+                c.g_js_playlist_cadence_reporter.handleNotification(n, data);
+            }
+        },
+        utils: {
+            WriteTextFile(path, data) {
+                files.set(path, data);
+                return true;
+            },
+            ReadTextFile(path) {
+                return files.get(path);
+            },
+            CreateFolder() {}
+        },
+        g_js_playlist_cadence_reporter: {
+            handleNotification() {
+                forwarded++;
+                return true;
+            }
+        }
+    });
+    vm.runInContext(
+        main.slice(main.indexOf('function new_playlist_resize_stats'), main.indexOf('function on_size()')) +
+            main.slice(main.indexOf('var playlistCadenceNotification'), main.lastIndexOf('init();')) +
+            read('DarkOneJSP3/shared/view_bridge') +
+            '\n' +
+            read('DarkOneJSP3/jsplitter/diagnostics'),
+        c
+    );
+    c.g_resize_stats.calls = 47;
+    c.g_js_playlist_cadence_reporter.handleNotification('cadence', 'ok');
+    assert.strictEqual(forwarded, 1);
+    const bridge = c.DarkOneViewBridge;
+    assert(bridge.writeCommand(bridge.commands.performance, null));
+    const id = bridge.parse([...files.values()][0], Date.now()).id;
+    const stats = c.darkOneReadResizeReport(id);
+    assert.strictEqual(stats.calls, 47);
+    assert.strictEqual(c.darkOneReadResizeReport('1234567890123-2'), null);
+    const lines = c.darkOneReportPages({ panels: [], playlistResize: stats, system: {} })[3].lines;
+    assert(lines.some((line) => line.includes('Calls 47')));
+    assert(bridge.writeCommand(bridge.commands.resetStats, null));
+    assert.strictEqual(c.g_resize_stats.calls, 0);
+    files.set([...files.keys()][1], JSON.stringify({ id, stats: { calls: -1 } }));
+    assert.strictEqual(c.darkOneReadResizeReport(id), null);
+});
+
+suite('Manager resize anchors and bottom panel axes', function () {
+    const fs = require('fs'),
+        vm = require('vm'),
+        assert = require('assert');
+    const read = (p) => fs.readFileSync(__path(p + '.js'), 'utf8');
+    const smooth = read('user-components-x64/foo_jscript_panel3/samples/smooth/jsspm');
+    let writes = 0;
+    const manager = {
+        rows: Array(100).fill({}),
+        layoutHeight: 300,
+        layoutRowHeight: 24,
+        inputboxID: -1,
+        scrollbar: { setSize() {}, updateScrollbar() {} },
+        queueSaveScrollPosition() {
+            writes++;
+        }
+    };
+    const context = vm.createContext({
+        ww: 350,
+        wh: 300,
+        brw: manager,
+        ppt: { rowHeight: 24 },
+        cScrollBar: { width: 20 },
+        g_manager_scroll_restore_done: true,
+        scroll: 2100,
+        scroll_: 2060,
+        scroll_prev: 2040
+    });
+    const method = (n) => smooth.match(new RegExp('this\\.' + n + ' = function[^]*?\\n\\t\\}'))[0];
+    vm.runInContext(
+        '(function(){' + ['getMaxScroll', 'setSize'].map(method).join(';\n') + '}).call(brw);',
+        context
+    );
+    manager.setSize();
+    assert.deepStrictEqual([context.scroll_, context.scroll_prev, writes], [2060, 2040, 0]);
+    context.wh = 450;
+    manager.setSize();
+    assert.strictEqual(context.scroll, 1950);
+    context.wh = 350;
+    manager.setSize();
+    assert.strictEqual(context.scroll, 2050);
+    context.scroll = 301.5;
+    context.wh = 390;
+    manager.setSize();
+    assert.strictEqual(context.scroll, 301.5);
+    for (const side of ['Left', 'Right']) {
+        const src = read('DarkOneJSP3/jscript/js/Panel_Control_' + side);
+        let sizes = 0,
+            layouts = 0;
+        const c = vm.createContext({
+            Buttons: { a_0: {} },
+            window: { Width: 300, Height: 120 },
+            bbh: 28,
+            padY: 8,
+            buttonsSizes() {
+                sizes++;
+            },
+            buttonsLayout() {
+                layouts++;
+            },
+            darkOneRequestBottomAreaState() {}
+        });
+        vm.runInContext(src.match(/var lastControlWidth[^]*?\n\}/)[0], c);
+        c.on_size();
+        c.window.Height = 150;
+        c.on_size();
+        assert.strictEqual(sizes, 1);
+        assert.strictEqual(layouts, side === 'Right' ? 2 : 1);
+        if (side === 'Right') assert.strictEqual(c.by2, 114);
+        c.window.Width = 310;
+        c.on_size();
+        assert.strictEqual(sizes, 2);
+    }
+    let measures = 0;
+    const qs = {
+        baseFont: 'base',
+        h: 45,
+        responsiveFontSize: () => 12,
+        buildResponsiveFont: () => 'font',
+        measureTextLineHeight() {
+            measures++;
+            return 12;
+        }
+    };
+    const src = read('DarkOneJSP3/jscript/js/Quick_Search');
+    vm.runInNewContext(
+        '(function(){' +
+            src.match(/this\.rebuildResponsiveFont = function[^]*?\n    \};/)[0] +
+            '}).call(qs);',
+        { qs }
+    );
+    qs.rebuildResponsiveFont();
+    qs.rebuildResponsiveFont();
+    assert.strictEqual(measures, 1);
+    qs.h++;
+    qs.rebuildResponsiveFont();
+    qs.baseFont = 'changed';
+    qs.rebuildResponsiveFont();
+    assert.strictEqual(measures, 3);
+});
+
+suite('Art and spectrum resize retries and mode queries', function () {
+    const fs = require('fs'), vm = require('vm'), assert = require('assert');
+    const src = fs.readFileSync(__path('DarkOneJSP3/jsplitter/04_art_spectrum.js'), 'utf8');
+    let attempts = 0, messages = 0, ready = false, mode = 0;
+    const c = vm.createContext({
+        fb: {ProfilePath: ''}, include() {},
+        window: {GetProperty() {return mode;}, NotifyOthers() {messages++;}},
+        DarkOneProtocol: {startup: {createReadinessBridge: () => ({
+            isReady: () => ready, signal() {ready = true;}
+        })}},
+        DOJSP3: {
+            titles: {albumArt: 'album', spectrum: 'spectrum'}, panel: title => title,
+            move() {return ++attempts !== 1;}, show() {return true;}
+        }
+    });
+    vm.runInContext(src, c);
+    c.on_size(300, 500);
+    c.on_size(300, 500);
+    assert.strictEqual(attempts, 4);
+    c.on_size(300, 500);
+    assert.strictEqual(attempts, 4);
+    const sent = messages;
+    c.on_size(310, 510);
+    assert.strictEqual(messages, sent);
+    c.on_notify_data(c.ART_SPECTRUM_MODE_QUERY_NOTIFICATION, true);
+    assert.strictEqual(messages, sent + 1);
+    mode = c.ART_SPECTRUM_ART_ONLY;
+    c.on_size(310, 510);
+    assert.strictEqual(messages, sent + 2);
+    assert.strictEqual(attempts, 7);
 });

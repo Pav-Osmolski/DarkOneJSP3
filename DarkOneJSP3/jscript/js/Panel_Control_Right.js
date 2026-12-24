@@ -122,13 +122,21 @@ function on_mouse_leave() {
 }
 
 // ----- EVENTS -----
+var lastControlWidth = -1;
 function on_size() {
 	ww = window.Width;
 	wh = window.Height;
-	i_size = ww / 105 * 3 * (typeof darkOneIconScale == 'function' ? darkOneIconScale() : 1.0);
-	buttonsSizes();
-	if (Buttons.a_0) buttonsLayout();
-	else buttonsRefresh();
+	if (lastControlWidth !== ww || !Buttons.a_0) {
+		i_size = ww / 105 * 3 * (typeof darkOneIconScale == 'function' ? darkOneIconScale() : 1.0);
+		buttonsSizes();
+		if (Buttons.a_0) buttonsLayout();
+		else buttonsRefresh();
+		lastControlWidth = ww;
+	} else {
+		// Only the lower row and volume knob depend on panel height.
+		by2 = wh - bbh - padY;
+		buttonsLayout();
+	}
 	darkOneRequestBottomAreaState();
 }
 

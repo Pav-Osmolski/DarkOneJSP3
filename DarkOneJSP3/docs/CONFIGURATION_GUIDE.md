@@ -629,8 +629,29 @@ also appears in the foobar2000 console.
   Theme timings cover script callbacks, excluding final native painting.
 - **Runtime bridge status** shows width notifications, queue publication and
   control polling. Counts describe this session and are not CPU percentages.
-- **Reset performance statistics** clears session counters across controllers.
+- **Reset performance statistics** clears controller counters and asks JS Playlist to reset its counters.
   It leaves settings, active timers, queue contents and message ordering intact.
+
+To compare resizing, reset the statistics before each run. Drag a side edge,
+a bottom edge and then a corner, stopping between runs. Open **Performance
+statistics** after releasing the mouse. Keep the same layout, playlist and
+playback state when comparing results.
+
+- **JS Playlist resize** counts changes after initial layout. A viewport hit
+  means the current rows still cover the requested range. Scrollbar builds
+  count graphic sets, so one arrow pair counts as one build. Times use whole
+  milliseconds and very short callbacks can register zero.
+- **move** rows measure time spent moving each child, including synchronous
+  work inside that child. The parent layout can include several such calls.
+  These times overlap and should not be added together. They exclude any
+  painting that the host performs later.
+- InfoStack positions the visible panel immediately. It combines secondary
+  width notices over 16 ms and refreshes pending menu state after 80 ms of
+  quiet. A hidden page uses the latest dimensions when shown.
+
+Diagnostics request a local JS Playlist snapshot only when opened. The file
+**js_data/darkonejsp3.playlist-resize.json** contains a request ID and counters.
+An old snapshot is ignored. No per-frame diagnostic file writes are needed.
 
 ### Window controls
 

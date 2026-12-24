@@ -27,10 +27,13 @@ function artSpectrumMode() {
     return mode === ART_SPECTRUM_ART_ONLY ? mode : ART_SPECTRUM_SPLIT;
 }
 
+var publishedArtMode = null;
+var lastArtWidth = 0, lastArtHeight = 0, lastArtMode = null;
 function broadcastArtSpectrumMode() {
+    publishedArtMode = artSpectrumMode();
     window.NotifyOthers(
         ART_SPECTRUM_MODE_STATE_NOTIFICATION,
-        artSpectrumMode() === ART_SPECTRUM_ART_ONLY ? 'art-only' : 'split'
+        publishedArtMode === ART_SPECTRUM_ART_ONLY ? 'art-only' : 'split'
     );
 }
 
@@ -52,6 +55,11 @@ function layoutArtSpectrumForSize(width, height) {
     width = Math.max(1, Math.round(width));
     height = Math.max(1, Math.round(height));
 
+    var mode = artSpectrumMode();
+    if (width === lastArtWidth && height === lastArtHeight && mode === lastArtMode && startupReadiness.isReady()) {
+        if (typeof controllerCount === 'function') controllerCount('artLayoutsSkipped');
+        return;
+    }
     var art = DOJSP3.panel(DOJSP3.titles.albumArt);
     var spectrum = DOJSP3.panel(DOJSP3.titles.spectrum);
     // Fill the complete centre/left column. With the visualiser enabled, Album
@@ -59,20 +67,26 @@ function layoutArtSpectrumForSize(width, height) {
     // the remaining height. Album-art-only mode gives the JSP3 panel the complete
     // host rectangle; its own Square sizing setting decides whether the artwork
     // fits inside that rectangle or fills its height and crops horizontally.
-    if (artSpectrumMode() === ART_SPECTRUM_ART_ONLY) {
-        DOJSP3.move(art, 0, 0, width, height);
-        DOJSP3.show(art, true);
-        DOJSP3.show(spectrum, false);
+    var applied = true;
+    if (mode === ART_SPECTRUM_ART_ONLY) {
+        if (DOJSP3.move(art, 0, 0, width, height) === false) applied = false;
+        if (DOJSP3.show(art, true) === false) applied = false;
+        if (DOJSP3.show(spectrum, false) === false) applied = false;
     } else {
         var artHeight = Math.min(width, Math.max(1, height - 1));
         var spectrumY = Math.min(Math.max(0, height - 1), artHeight);
         var spectrumHeight = Math.max(1, height - spectrumY);
-        DOJSP3.move(art, 0, 0, width, artHeight);
-        DOJSP3.move(spectrum, 0, spectrumY, width, spectrumHeight);
-        DOJSP3.show(art, true);
-        DOJSP3.show(spectrum, true);
+        if (DOJSP3.move(art, 0, 0, width, artHeight) === false) applied = false;
+        if (DOJSP3.move(spectrum, 0, spectrumY, width, spectrumHeight) === false) applied = false;
+        if (DOJSP3.show(art, true) === false) applied = false;
+        if (DOJSP3.show(spectrum, true) === false) applied = false;
     }
 
+    if (applied && art && spectrum) {
+        lastArtWidth = width;
+        lastArtHeight = height;
+        lastArtMode = mode;
+    } else lastArtMode = null;
     if (!startupReadiness.isReady() && art && spectrum) {
         startupReadiness.signal();
     }
@@ -87,7 +101,7 @@ function on_size(width, height) {
     ww = width;
     wh = height;
     layoutArtSpectrum();
-    broadcastArtSpectrumMode();
+    if (publishedArtMode !== lastArtMode) broadcastArtSpectrumMode();
 }
 
 function on_paint(gr) {

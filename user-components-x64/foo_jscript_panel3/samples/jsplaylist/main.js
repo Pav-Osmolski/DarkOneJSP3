@@ -1032,7 +1032,8 @@ function on_playlists_changed() {
 		window.SetCursor(IDC_ARROW);
 	}
 
-	p.playlistManager.refresh();
+	if (cPlaylistManager.visible || cPlaylistManager.hscroll_interval || p.playlistManager.inputboxID >= 0)
+		p.playlistManager.refresh();
 	full_repaint();
 }
 
@@ -1101,9 +1102,12 @@ function on_script_unload() {
 			}
 			uiResources.push(p.settings.tab_img);
 			for (var sp = 0; sp < p.settings.pages.length; sp++) {
+				var pageBar = p.settings.pages[sp].scrollbar;
+				if (pageBar) uiResources.push(pageBar.cursorImage_normal, pageBar.upImage_normal, pageBar.downImage_normal);
 				for (var se = 0; se < p.settings.pages[sp].elements.length; se++) {
 					var element = p.settings.pages[sp].elements[se];
 					if (!element) continue;
+					if (element.scrollbar) uiResources.push(element.scrollbar.cursorImage_normal, element.scrollbar.upImage_normal, element.scrollbar.downImage_normal);
 					if (element.objType == "CB") {
 						uiResources = uiResources.concat([element.checkbox_normal_off, element.checkbox_hover_off, element.checkbox_normal_on, element.checkbox_hover_on]);
 					} else if (element.objType == "RB") {
@@ -1130,10 +1134,40 @@ function on_script_unload() {
 	} catch (e) {}
 }
 
+function new_playlist_resize_stats() {
+	return {calls:0, duplicates:0, widthOnly:0, heightOnly:0, totalMs:0, peakMs:0,
+		settingsSkipped:0, managerSkipped:0, viewportHits:0, rowPasses:0, reused:0,
+		created:0, imageHits:0, imageBuilds:0};
+}
+
+var g_resize_stats = new_playlist_resize_stats();
+var g_measuring_resize = false;
+
 function on_size() {
-	ww = window.Width;
-	wh = window.Height;
-	resize_panels();
+	var width = window.Width, height = window.Height;
+	if (g_init_on_size && ww === width && wh === height) {
+		g_resize_stats.duplicates++;
+		return;
+	}
+	var start = new Date().getTime();
+	if (g_init_on_size) {
+		if (ww === width) g_resize_stats.heightOnly++;
+		if (wh === height) g_resize_stats.widthOnly++;
+	}
+	ww = width;
+	wh = height;
+	g_measuring_resize = g_init_on_size;
+	try {
+		resize_panels(g_init_on_size);
+	} finally {
+		if (g_measuring_resize) {
+			var elapsed = Math.max(0, new Date().getTime() - start);
+			g_resize_stats.calls++;
+			g_resize_stats.totalMs += elapsed;
+			g_resize_stats.peakMs = Math.max(g_resize_stats.peakMs, elapsed);
+		}
+		g_measuring_resize = false;
+	}
 
 	if (!g_init_on_size) {
 		update_playlist();
@@ -1302,6 +1336,7 @@ function togglePlaylistManager() {
 				}
 			}, 16);
 		} else {
+			p.playlistManager.setSize(ww, p.list.y, cPlaylistManager.width, p.list.h);
 			p.playlistManager.refresh();
 			cPlaylistManager.hscroll_interval = window.SetInterval(function () {
 				p.playlistManager.woffset += cPlaylistManager.step;
@@ -1719,20 +1754,20 @@ function start_repaint_timer() {
 	if (need_repaint) g_repaint_scheduler.request();
 }
 
-function resize_panels() {
+function resize_panels(live) {
 	cRow.playlist_h = scale(cRow.default_playlist_h);
 
 	if (cList.enableExtraLine) {
 		cRow.playlist_h += scale(6);
 	}
 
-	if (p.list)
+	if (p.list && !live)
 		reset_free_wheel_scroll();
 
 	p.topBar.setSize(0, 0, ww, cTopBar.visible ? cTopBar.height + cHeaderBar.borderWidth : 0);
 
 	p.headerBar.visible = cHeaderBar.locked;
-	p.headerBar.setSize(0, p.topBar.h, ww, cHeaderBar.height);
+	p.headerBar.setSize(0, p.topBar.h, ww, cHeaderBar.height, live);
 	p.headerBar.calculateColumns();
 
 	// set Size of List
@@ -1740,23 +1775,36 @@ function resize_panels() {
 	p.list.setSize(0, wh - list_h, ww, list_h);
 
 	if (g_init_on_size) {
-		p.list.setItems(true);
+		if (!live) {
+			p.list.setItems(true);
+		} else if (cList.free_scroll_active) {
+			cList.free_scroll_target = Math.min(cList.free_scroll_target, get_free_scroll_max_px());
+			apply_free_wheel_position(cList.free_scroll_position, true, true);
+		} else {
+			var previous = p.list.offset;
+			p.list.offset = Math.max(0, Math.min(previous || 0, p.list.totalRows - p.list.totalRowVisible));
+			var shift = cList.scroll_timer && cList.scroll_direction > 0 ? cList.scroll_delta : 0;
+			if (previous !== p.list.offset || !p.list.allowItemReuse ||
+					p.list.loadedRowCount !== p.list.getViewportRowsToLoad(shift, p.list.offset)) {
+				p.list.setItems(false, shift);
+			} else {
+				g_resize_stats.viewportHits++;
+			}
+		}
 	}
 
-	// set Size of scrollbar
 	p.scrollbar.setSize(p.list.x + p.list.w - cScrollBar.width, p.list.y, cScrollBar.width, p.list.h);
-	p.scrollbar.setCursor(p.list.totalRowVisible, p.list.totalRows, p.list.offset);
+	p.scrollbar.setCursor(p.list.totalRowVisible, p.list.totalRows, p.list.offset,
+		cList.free_scroll_active ? cList.free_scroll_position : undefined);
 
-	// set Size of Settings
-	p.settings.setSize(0, 0, ww, wh);
+	// Hidden tools acquire the current geometry when opened.
+	if (cSettings.visible) p.settings.setSize(0, 0, ww, wh, live);
+	else if (live) g_resize_stats.settingsSkipped++;
 
-	// set Size of PlaylistManager
-	if (cPlaylistManager.visible) {
-		cPlaylistManager.visible = g_init_on_size;
-		p.playlistManager.woffset = g_init_on_size ? 0 : cPlaylistManager.width;
-	}
-	p.playlistManager.setSize(ww, p.list.y, cPlaylistManager.width, p.list.h);
-	p.playlistManager.refresh();
+	if (cPlaylistManager.visible || cPlaylistManager.hscroll_interval) {
+		p.playlistManager.setSize(ww, p.list.y, cPlaylistManager.width, p.list.h);
+		if (!live) p.playlistManager.refresh();
+	} else if (live) g_resize_stats.managerSkipped++;
 }
 
 function init() {
@@ -2153,5 +2201,21 @@ var g_js_playlist_cadence_reporter = DarkOneUiCadence.createSourceReporter(windo
 	source: DarkOneUiCadence.sources.jsPlaylist,
 	getInterval: function () { return cList.repaint_interval; }
 });
+
+// Use the existing entry-point notification path, including installed layouts
+// that still hold the previous JS Playlist wrapper in their panel configuration.
+var playlistCadenceNotification = g_js_playlist_cadence_reporter.handleNotification;
+g_js_playlist_cadence_reporter.handleNotification = function (name, info) {
+	if (name !== 'DarkOneJSP3.Playlist.Resize.v1') return playlistCadenceNotification(name, info);
+	if (info === 'reset') {
+		g_resize_stats = new_playlist_resize_stats();
+	} else if (/^\d{10,16}-\d{1,8}$/.test(String(info))) {
+		try {
+			utils.WriteTextFile(fb.ProfilePath + 'js_data\\darkonejsp3.playlist-resize.json',
+				JSON.stringify({id: String(info), stats: g_resize_stats}));
+		} catch (ignored) {}
+	}
+	return true;
+};
 
 init();

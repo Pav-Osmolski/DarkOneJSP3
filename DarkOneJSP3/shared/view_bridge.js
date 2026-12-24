@@ -1,6 +1,7 @@
 "use strict";
 
 // Version history (newest first):
+// v0.4.1 correlates on-demand JS Playlist snapshots with diagnostics requests.
 // v0.4.0 carries window commands and diagnostics page selections.
 //
 // v0.3.0 adds the root-owned controller diagnostics command.
@@ -176,11 +177,17 @@ var DarkOneViewBridge = (function () {
         command = normaliseCommand(command);
         if (!command) return false;
         var now = new Date().getTime();
-        var payload = serialise(command, createId(now), now, anchorX);
+        var id = createId(now);
+        var payload = serialise(command, id, now, anchorX);
         if (!payload) return false;
         try { utils.CreateFolder(fb.ProfilePath + 'js_data\\'); } catch (e) {}
         try {
             var result = utils.WriteTextFile(COMMAND_FILE, payload);
+            if (result !== false && /^diagnostics(?:-|$)/.test(command)) {
+                try {
+                    window.NotifyOthers('DarkOneJSP3.Playlist.Resize.v1', command === commands.resetStats ? 'reset' : id);
+                } catch (ignored) {}
+            }
             return result !== false;
         } catch (e2) {}
         return false;

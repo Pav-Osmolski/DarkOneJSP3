@@ -504,7 +504,9 @@ function darkOnePaintBottomAreaBackground(gr) {
 }
 function darkOneApplyBottomAreaAppearance(repaint) {
     p_backcol = darkOneBottomBackgroundColour();
+    var previousGradient = darkOneBottomAreaPaintGradient;
     darkOneBottomAreaPaintGradient = darkOneBottomBackgroundLinearGradient();
+    if (!previousGradient && darkOneBottomAreaPaintGradient) darkOneSyncGradientGeometry();
     darkOneBottomAreaPaintDepthMode = darkOneBottomDepthMode();
     darkOneBottomAreaHighlightColour = darkOneBottomScaleBrightness(p_backcol, 1.2);
     darkOneBottomAreaGradientBrushKey = '';
@@ -785,8 +787,20 @@ function darkOneInitialiseBottomAreaState(queryPeers) {
     darkOneApplyBottomAreaAppearance();
     return true;
 }
+function darkOneSyncGradientGeometry() {
+    // Right spans the full host, so local height is authoritative. Left
+    // and Display still need the actual parent height and inset.
+    if (typeof DARKONEJSP3_RESET_ROLE === 'string' && DARKONEJSP3_RESET_ROLE === 'control-right') {
+        darkOneBottomAreaGradientHeight = Math.max(1, wh);
+        darkOneBottomAreaGradientOffsetY = 0;
+    } else {
+        darkOneReadBottomAreaGeometry();
+    }
+}
 function darkOneRequestBottomAreaState() {
-    darkOneReadBottomAreaGeometry();
+    // A flat background never consumes gradient coordinates. Enabling the
+    // gradient via a theme or menu synchronises them before the first paint.
+    if (darkOneBottomAreaPaintGradient) darkOneSyncGradientGeometry();
     return darkOneInitialiseBottomAreaState(true);
 }
 function darkOneDisposeBottomAreaBridge() {

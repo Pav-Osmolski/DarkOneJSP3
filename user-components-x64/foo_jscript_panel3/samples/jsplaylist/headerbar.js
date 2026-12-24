@@ -95,12 +95,13 @@ function oHeaderBar() {
 		}
 	}
 
-	this.setSize = function (x, y, w, h) {
+	this.setSize = function (x, y, w, h, live) {
+		if (live && this.x === x && this.y === y + 1 && this.w === w - cScrollBar.width && this.h === cHeaderBar.height - 1) return;
 		this.x = x;
 		this.y = y + 1;
 		this.w = w - cScrollBar.width;
 		this.h = cHeaderBar.height - 1;
-		this.setButtons();
+		if (!live || !this.button) this.setButtons();
 		this.borderWidth = cHeaderBar.borderWidth;
 		this.invalidateColumns();
 	}
@@ -600,7 +601,7 @@ function oHeaderBar() {
 			p.list.updateHandleList();
 			p.list.setItems(true);
 			p.scrollbar.setCursor(p.list.totalRowVisible, p.list.totalRows, p.list.offset);
-			p.playlistManager.refresh();
+			if (cPlaylistManager.visible || cPlaylistManager.hscroll_interval) p.playlistManager.refresh();
 			break;
 		case 2:
 			cList.enableExtraLine = !cList.enableExtraLine;

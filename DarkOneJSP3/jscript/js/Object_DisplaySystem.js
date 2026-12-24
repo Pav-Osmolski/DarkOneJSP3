@@ -133,7 +133,7 @@ function DisplaySystem() {
 		}
 	});
 
-	this.initPos = function() {
+	this.initPos = function(sameWidth) {
 		this.x = 0;
 		this.y = 0;
 		this.w = ww;
@@ -146,7 +146,7 @@ function DisplaySystem() {
 		this.ind_y = this.bottom - this.pxSize * 32;
 		this.inf_y = this.bottom - this.pxSize * 28;
 		this.inf_h = this.pxSize * 32;
-		this.InitFonts();
+		if (!sameWidth || !this.font_key) this.InitFonts();
 		this.img_y = this.bottom - this.pxSize * 21;
 		this.img_h = this.pxSize * 20;
 		this.signs_left = this.x + Math.floor(this.w - this.pxSize * 18);

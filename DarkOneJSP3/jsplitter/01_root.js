@@ -11,6 +11,8 @@ include(fb.ProfilePath + 'DarkOneJSP3\\jsplitter\\diagnostics.js');
 // invisible overlay intercepting mouse input.
 //
 // Version history (newest first):
+// v0.9.1 includes on-demand JS Playlist resize statistics.
+//
 // v0.9.0 adds paint-aware reveal and root-owned window controls.
 //
 // v0.8.0 adds controller diagnostics and runtime cleanup.
@@ -920,8 +922,8 @@ function on_notify_data(name, data) {
             if (typeof darkOneControllerRuntime !== 'undefined' && darkOneControllerRuntime) {
                 if (viewCommand === DarkOneViewBridge.commands.resetStats) {
                     darkOneControllerRuntime.resetStats();
-                    fb.ShowPopupMessage('Controller statistics reset.', 'DarkOneJSP3');
-                } else darkOneControllerRuntime.showReport(viewCommand);
+                    fb.ShowPopupMessage('Controller statistics reset. JS Playlist reset requested.', 'DarkOneJSP3');
+                } else darkOneControllerRuntime.showReport(viewCommand, String(data).split('|')[2]);
             }
             return;
         }
@@ -962,6 +964,7 @@ function on_playlist_items_reordered(playlistIndex) {
 }
 
 function on_script_unload() {
+    if (typeof darkOneCancelResizeReport === 'function') darkOneCancelResizeReport();
     queueBridgeClosed = true;
     if (queueBridgeStateRetryTimer) clearTimeout(queueBridgeStateRetryTimer);
     queueBridgeStateRetryTimer = 0;

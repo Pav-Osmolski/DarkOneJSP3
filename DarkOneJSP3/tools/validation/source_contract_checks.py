@@ -778,8 +778,8 @@ def _check_playlist_and_resources(ctx: ValidationContext) -> None:
         body = text(js_playlist_entry)
         if 'jsp3EnhancedHandleSampleReset(name, info, "js-playlist")' not in body:
             errors.append('JS Playlist reset bridge is missing')
-        if '// @version "0.6.9"' not in body:
-            errors.append('JS Playlist entry version is not 0.6.9')
+        if '// @version "0.6.10"' not in body:
+            errors.append('JS Playlist entry version is not 0.6.10')
         for token in [
             'samples\\shared\\performance_utils.js',
             'samples\\shared\\ui_cadence.js',
@@ -1089,8 +1089,8 @@ def _check_playlist_and_resources(ctx: ValidationContext) -> None:
         body = text(playlist_manager_entry)
         if 'jsp3EnhancedHandleSampleReset(name, info, "playlist-manager")' not in body:
             errors.append('Smooth Playlist Manager reset bridge is missing')
-        if '// @version "0.5.10"' not in body:
-            errors.append('Smooth Playlist Manager entry version is not 0.5.10')
+        if '// @version "0.5.11"' not in body:
+            errors.append('Smooth Playlist Manager entry version is not 0.5.11')
         if 'samples\\shared\\performance_utils.js' not in body:
             errors.append('Smooth Playlist Manager does not import shared performance helpers')
         if 'samples\\shared\\ui_cadence.js' not in body:
@@ -2048,10 +2048,10 @@ def _check_layout_and_protocols(ctx: ValidationContext) -> None:
             "var ART_SPECTRUM_MODE_PROPERTY = 'DARKONEJSP3.ARTSPECTRUM.LAYOUT.MODE';",
             'ART_SPECTRUM_ART_ONLY',
             'function layoutArtSpectrumForSize(width, height)',
-            'DOJSP3.move(art, 0, 0, width, height);',
+            'if (DOJSP3.move(art, 0, 0, width, height) === false) applied = false;',
             'ART_SPECTRUM_PREPARE_NOTIFICATION',
             'broadcastArtSpectrumMode();',
-            'DOJSP3.show(spectrum, false);',
+            'if (DOJSP3.show(spectrum, false) === false) applied = false;',
             'DarkOneViewBridge.commands.visualiserToggle',
         ]:
             if token not in body:
@@ -2463,8 +2463,8 @@ def _check_controls_and_colours(ctx: ValidationContext) -> None:
                 errors.append('Display context-menu cleanup is missing: ' + token)
 
     control_entries = {
-        project / 'jscript' / 'DarkOneJSP3 - Control Panel - Left.txt': '3.0.36-jsp3-3.8.5',
-        project / 'jscript' / 'DarkOneJSP3 - Control Panel - Right.txt': '3.0.43-jsp3-3.8.5',
+        project / 'jscript' / 'DarkOneJSP3 - Control Panel - Left.txt': '3.0.37-jsp3-3.8.5',
+        project / 'jscript' / 'DarkOneJSP3 - Control Panel - Right.txt': '3.0.44-jsp3-3.8.5',
     }
     for path, expected_version in control_entries.items():
         if not path.exists():

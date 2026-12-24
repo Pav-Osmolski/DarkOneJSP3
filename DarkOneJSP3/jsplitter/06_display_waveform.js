@@ -249,11 +249,13 @@ function parseBottomAreaGeometry(data) {
     };
 }
 
+var receivedBottomGeometry = false;
 function applyBottomAreaGeometry(data) {
     var geometry = parseBottomAreaGeometry(data);
     if (!geometry) return false;
     var changed = geometry.height !== bottomAreaGradientHeight ||
         geometry.displayTop !== bottomAreaGradientOffsetY;
+    receivedBottomGeometry = true;
     bottomAreaGradientHeight = geometry.height;
     bottomAreaGradientOffsetY = geometry.displayTop;
     if (changed && (backgroundLinearGradient() || sharedSoftDepth())) requestControllerPaint();
@@ -467,7 +469,7 @@ function on_size(width, height) {
     ww = width;
     wh = height;
     layoutDisplayWaveform();
-    requestBottomAreaGeometry();
+    if (!receivedBottomGeometry) requestBottomAreaGeometry();
 }
 
 function on_paint(gr) {

@@ -43,6 +43,17 @@ function darkOneReportPages(report) {
     var health = (report.health || []).slice();
     var panels = [], timing = ['Milliseconds per callback    /    count, average, peak, last'],
         bridges = ['Controller messages    /    sent, received, fallbacks'];
+    var s = report.playlistResize;
+    if (s) {
+        timing.push('JS Playlist resize    /    whole milliseconds, initial layout excluded',
+            '    Calls ' + s.calls + '    average ' + ms(s.totalMs / Math.max(1, s.calls)) + ' ms    peak ' + s.peakMs + ' ms',
+            '    Width only ' + s.widthOnly + '    height only ' + s.heightOnly + '    duplicates skipped ' + s.duplicates,
+            '    Hidden settings skipped ' + s.settingsSkipped + '    hidden manager skipped ' + s.managerSkipped,
+            '    Viewport reused ' + s.viewportHits + '    row passes ' + s.rowPasses,
+            '    Items reused ' + s.reused + '    created ' + s.created,
+            '    Scrollbar cache hits ' + s.imageHits + '    builds ' + s.imageBuilds);
+    } else timing.push('JS Playlist resize    /    no matching sample received');
+    timing.push('Child move times overlap their parent layout. Do not add them together.');
     var roles = ['root','main-columns','info-stack','art-spectrum','bottom-controls','display-waveform'];
     var seen = {};
     function ms(n) { return Number(n).toFixed(3); }
@@ -88,11 +99,48 @@ function darkOneReportPages(report) {
     ];
 }
 
-function darkOneOpenDiagnostics(text, section) {
-    console.log(text);
+var darkOneResizeReportTimer = 0;
+function darkOneCancelResizeReport() {
+    if (darkOneResizeReportTimer) clearTimeout(darkOneResizeReportTimer);
+    darkOneResizeReportTimer = 0;
+}
+
+function darkOneReadResizeReport(token) {
+    if (!/^\d{10,16}-\d{1,8}$/.test(String(token))) return null;
+    try {
+        var path = fb.ProfilePath + 'js_data\\darkonejsp3.playlist-resize.json';
+        var raw = String(utils.ReadTextFile(path, 65001) || '');
+        if (!raw || raw.length > 2048) return null;
+        var entry = JSON.parse(raw);
+        if (!entry || entry.id !== token || !entry.stats) return null;
+        var stats = {};
+        var keys = 'calls duplicates widthOnly heightOnly totalMs peakMs settingsSkipped managerSkipped viewportHits rowPasses reused created imageHits imageBuilds'.split(' ');
+        for (var i = 0; i < keys.length; i++) {
+            var n = entry.stats[keys[i]];
+            if (typeof n !== 'number' || !isFinite(n) || n < 0) return null;
+            stats[keys[i]] = n;
+        }
+        return stats;
+    } catch (e) { return null; }
+}
+
+function darkOneOpenDiagnostics(text, section, token, attempt) {
+    darkOneCancelResizeReport();
+    var report = JSON.parse(text);
+    if (token) {
+        report.playlistResize = darkOneReadResizeReport(token);
+        if (!report.playlistResize && (attempt || 0) < 3) {
+            darkOneResizeReportTimer = setTimeout(function () {
+                darkOneResizeReportTimer = 0;
+                darkOneOpenDiagnostics(text, section, token, (attempt || 0) + 1);
+            }, 30);
+            return;
+        }
+    }
+    console.log(JSON.stringify(report, null, 2));
     var index = ['diagnostics','diagnostics-health','diagnostics-panels','diagnostics-performance','diagnostics-bridges'].indexOf(section);
     if (index < 0) index = 0;
-    var pages = darkOneReportPages(JSON.parse(text));
+    var pages = darkOneReportPages(report);
     function fallback() {
         fb.ShowPopupMessage(pages[index].lines.join('\n'), 'DarkOneJSP3 / ' + pages[index].name);
     }

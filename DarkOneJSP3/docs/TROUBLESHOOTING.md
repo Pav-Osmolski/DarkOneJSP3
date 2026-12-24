@@ -768,5 +768,16 @@ again, including user-components-x64. Replace the supplied files and restart.
 Use **Panel status** after opening each layout. Check exact child titles and
 controller assignments for missing entries. Use **Performance statistics** and
 **Runtime bridge status** for timing and communication problems. Reports
-cover JSplitter controllers only. Review console output before sharing it.
+include JSplitter timings and, when available, JS Playlist resize statistics.
+Review console output before sharing it.
 The report stays local. Memory readings may overlap between panels.
+
+If resizing feels slow, reset the statistics and repeat the drag with the same
+playlist. Check **Performance statistics** after each run. Compare horizontal,
+vertical and diagonal movement separately. Look for a high peak on a child
+move and check whether the corresponding panel was visible.
+
+If JS Playlist reports **no matching sample received**, show the playlist and
+try again. Verify that both package folders were merged into the active
+profile, including **samples/jsplaylist/main.js**, and restart foobar2000.
+The other controller statistics remain available without a playlist reply.

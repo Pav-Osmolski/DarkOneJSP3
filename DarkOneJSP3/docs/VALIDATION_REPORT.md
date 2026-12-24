@@ -1,6 +1,10 @@
-# DarkOneJSP3 v1.4.0 Validation Report
+# DarkOneJSP3 v1.4.1 Validation Report
 
 ## Scope
+
+The validator passed **58 behavioural suites** and audited **236 files**
+with **zero warnings**. The maintainer reported smoother resizing in
+foobar2000 with no issues during testing. This was a qualitative check.
 
 This report covers the files evaluated by the bundled release validator. Its
 scope includes package structure, runtime scripts, configuration and reset
@@ -340,7 +344,7 @@ validation and the audited-file count.
   entries are compiled in one isolated Node syntax batch. Imported sources are
   combined in their actual execution order without a redundant wrapper-only
   pass.
-- All 45 behavioural JavaScript suites are grouped by subsystem and executed by
+- The behavioural JavaScript suites are grouped by subsystem and executed by
   one shared Node harness. Each suite receives an isolated VM context, a named
   structured failure and a bounded timeout, preventing global test-state leaks.
 - The layout manifest contains durable target, panel, FCL and user-facing
@@ -616,7 +620,7 @@ manual smoke test before public release.
 
 ## Acknowledged Theme Apply regression coverage
 
-The v1.4.0 release validation executes the complete two-phase bottom-area
+The validator exercises the complete two-phase bottom-area
 handshake. It verifies that Bottom Controls accepts a Theme Manager request,
 stages the matching cross-host theme command, negotiates at least 75 ms of
 remaining lead time, publishes a request/state-matched acknowledgement and
@@ -677,10 +681,6 @@ JS Playlist menu-handler tests also cover repeated OK, smoothness 2/3, invalid
 and cancelled numeric input, retention of automatic free-scroll distance and
 preservation of unrelated preferences without reload.
 
-The v1.4.0 release package (release validator 0.13.0) passes with **236 audited
-files and zero warnings**. The bundled FCL is excluded from the audited-file
-count. The latest maintainer-exported FCL is included byte-for-byte as supplied.
-
 JS Playlist settings-tab regression: executed the real settings constructor and
 live theme callback with mocked host graphics. Verified four tabs on initial
 size, three repeated refreshes, replacement image ownership, retained selected
@@ -698,18 +698,13 @@ capture, AllMusic artwork property isolation, and capability replies. Theme
 Manager tests cover text-only and mixed reader layouts, stale replies, the
 no-response fallback and preservation of the theme draft during filtering.
 
-The current rebuild passes 53 behavioural suites and audits 236 files with zero
-warnings. The FCL, supplied themes and screenshots are preserved byte-for-byte.
-Installation documentation includes the current supported panel choices and
-recommended JSplitter version. Native
-foobar2000 testing of the new compatibility paths remains outstanding.
-
 ## Startup theme backing
 
 Startup backing tests use the bundled Revival theme to check the bottom-area
 colour and gradient, black readiness/preview curtains, malformed or missing state,
-legacy state fallback and absence of file reads in paint callbacks. Native startup
-visual verification of this fix remains outstanding.
+legacy state fallback and absence of file reads in paint callbacks. To check
+the startup transition in foobar2000, restart with a non-default theme and
+watch the bottom panels for a brief flash of the default grey.
 
 ## Icon font compatibility
 
@@ -717,7 +712,7 @@ Automated checks cover Fluent preference, MDL2 fallback, missing fonts, font-pro
 exceptions, cached font selection, unchanged icon mappings with Fluent/MDL2,
 readable emergency symbols and preservation of text-format control characters.
 The five shared icon consumers are checked for use of the selected font.
-Native Windows 10 visual verification remains outstanding.
+On Windows 10, check that the icons remain legible without Segoe Fluent Icons.
 
 ## JSplitter controller runtime
 
@@ -731,7 +726,6 @@ colour-picker arguments preserve signed ARGB and pass the owning window handle.
 The minimum JSplitter version is 4.4.8. These automated checks are not a native component
 smoke test or performance benchmark. Native startup, theme/layout changes,
 diagnostics output and dialog ownership still require verification in foobar2000.
-The previous release changelog and all older entries are preserved.
 
 ## Strict-mode controller initialization
 
@@ -742,8 +736,23 @@ cleanup, plus unchanged legacy behaviour when the runtime is unavailable.
 
 ## Controller and installation checks
 
-The v1.4.0 candidate targets foobar2000 2.26.4 x64 and JSplitter 4.4.8.
 Simulated checks exercise tab edges, hidden layout recovery, startup fallback,
 controller polling, diagnostics, window commands and the minimum version check.
-Native smoke testing remains pending. Check all four layouts, theme changes,
+In foobar2000, check all four layouts, theme changes,
 startup modes, minimising and restoring, fullscreen exit and controller reloads.
+
+## Resize regression checks
+
+Simulated drags exercise hidden tools, row reuse and scroll clamping, open
+settings edits, flyout animation, cached scrollbar images and colour changes.
+A 120-step width-only test checks that the warmed playlist keeps its rows
+without new scrollbar graphics or playlist-name lookups. A separate burst
+checks the last InfoStack dimensions, merged messages and timer cleanup.
+Diagnostics checks cover request matching, stale or malformed responses,
+reset and forwarding of existing cadence notifications.
+
+In foobar2000, drag the window edges and corners with artwork, the spectrum
+and a large playlist visible. After releasing the mouse, check the last row,
+scrollbar and search text. Click each tab to verify that its visible bounds
+match its clickable area. Repeat with playlist settings open, then maximise
+and restore the window.

@@ -5,7 +5,7 @@ function oTopBar() {
 		this.w = w;
 		this.h = h;
 		this.visible = (h > 0);
-		this.setButtons();
+		if (!this.button) this.setButtons();
 	}
 
 	this.setDatas = function () {

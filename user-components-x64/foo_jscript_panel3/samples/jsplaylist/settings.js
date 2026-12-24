@@ -976,36 +976,48 @@ function oPage(id, objectName, label, nbrows) {
 		}
 	}
 
-	this.reSet = function () {
-		this.elements.splice(0, this.elements.length);
-		// scrollbar reset
-		this.offset = 0;
-		this.scrollbar.reSet(this.total_rows, cSettings.rowHeight, this.offset);
-		if (this.scrollbar.visible) {
-			this.scrollbarWidth = this.scrollbar.w;
-		} else {
-			this.scrollbarWidth = 0;
+	this.releaseElements = function () {
+		var images = [];
+		for (var i = 0; i < this.elements.length; i++) {
+			var e = this.elements[i];
+			if (e.objType == "CB") images.push(e.checkbox_normal_off, e.checkbox_hover_off, e.checkbox_normal_on, e.checkbox_hover_on);
+			if (e.objType == "RB") images.push(e.radiobt_normal_off, e.radiobt_hover_off, e.radiobt_normal_on, e.radiobt_hover_on);
+			if (e.scrollbar) images.push(e.scrollbar.cursorImage_normal, e.scrollbar.upImage_normal, e.scrollbar.downImage_normal);
 		}
-		this.init();
+		DarkOnePerformance.disposeUnique(images);
+		this.elements.length = 0;
 	}
 
-	this.setSize = function () {
+	this.setSize = function (live) {
 		this.x = p.settings.x;
 		this.y = p.settings.y + cSettings.topBarHeight;
 		this.w = p.settings.w;
 		this.h = p.settings.h - cSettings.topBarHeight;
 
-		this.elements.splice(0, this.elements.length);
+		if (!live) this.releaseElements();
 
 		// scrollbar resize
-		this.offset = 0;
+		var capacity = Math.max(0, Math.floor((this.h - cHeaderBar.height) / cSettings.rowHeight));
+		this.totalRowsVis = capacity;
+		this.offset = live ? Math.min(this.offset || 0, Math.max(0, this.total_rows - capacity)) : 0;
 		this.scrollbar.reSize(p.settings.x + p.settings.w - cScrollBar.width, p.settings.y + cSettings.topBarHeight + cHeaderBar.height, cScrollBar.width, p.settings.h - cSettings.topBarHeight - cHeaderBar.height, this.total_rows, cSettings.rowHeight, this.offset);
 		if (this.scrollbar.visible) {
 			this.scrollbarWidth = this.scrollbar.w;
 		} else {
 			this.scrollbarWidth = 0;
 		}
-		this.init();
+		if (!this.elements.length) {
+			this.init();
+		} else {
+			// Keep keyboard focus, selection and unsaved edits throughout the drag.
+			for (var i = 0; i < this.elements.length; i++) {
+				var element = this.elements[i];
+				if (element.objType == "TB") {
+					element.w = Math.max(1, this.w - element.x - 20 - this.scrollbarWidth);
+					element.inputbox.w = element.w;
+				}
+			}
+		}
 	}
 
 	this.draw = function (gr) {
@@ -1382,6 +1394,7 @@ function oSettings() {
 	this.currentPageId = 0;
 
 	this.setButtons = function () {
+		if (!this.pages.length) return;
 		var previousButtonImages = [];
 		var previousButtons = [this.newbutton, this.delbutton, this.newbuttonPattern, this.delbuttonPattern, this.closebutton];
 		for (var b = 0; b < previousButtons.length; b++) {
@@ -1486,7 +1499,7 @@ function oSettings() {
 		}
 	}
 
-	this.setSize = function (x, y, w, h) {
+	this.setSize = function (x, y, w, h, live) {
 		this.x = x;
 		this.y = y;
 		this.w = w;
@@ -1499,10 +1512,10 @@ function oSettings() {
 			this.pages.push(new oPage(2, "p.settings.pages[2]", "Groups", 23));
 			this.pages.push(new oPage(3, "p.settings.pages[3]", "Appearance", 11));
 		}
-		this.setButtons();
+		if (!live || !this.tab_img) this.setButtons();
 
 		for (var i = 0; i < this.pages.length; i++) {
-			this.pages[i].setSize();
+			this.pages[i].setSize(live);
 		}
 	}
 
@@ -1551,10 +1564,11 @@ function oSettings() {
 			if (state == ButtonStates.hover) {
 				// action
 				cSettings.visible = false;
+				for (var i = 0; i < this.pages.length; i++) this.pages[i].releaseElements();
 				this.closebutton.state = ButtonStates.normal;
 				resize_panels();
 				update_playlist();
-				p.playlistManager.refresh();
+				if (cPlaylistManager.visible || cPlaylistManager.hscroll_interval) p.playlistManager.refresh();
 				full_repaint();
 			}
 			break;

@@ -23,6 +23,8 @@ function oScrollbar() {
 	}
 
 	this.setButtons = function () {
+		this.arrowFont = g_font_fluent_20;
+		this.arrowColour = g_colour_text;
 		var gb;
 
 		DarkOnePerformance.disposeUnique([
@@ -113,7 +115,7 @@ function oScrollbar() {
 	}
 
 	this.updateScrollbar = function () {
-		var prev_cursorh = this.cursorh;
+		var prev_cursorh = this.cursorh, prev_cursorw = this.cursorw;
 		this.total = typeof brw.rowsCount == "number" ? brw.rowsCount : brw.rows.length;
 		this.rowh = typeof brw.rowHeight == "number" ? brw.rowHeight : ppt.rowHeight;
 		this.totalh = this.total * this.rowh;
@@ -127,7 +129,7 @@ function oScrollbar() {
 			this.cursorh = cScrollBar.minCursorHeight;
 		}
 		this.setCursorY();
-		if (this.cursorw && this.cursorh && this.cursorh != prev_cursorh)
+		if (this.cursorw && this.cursorh && (this.cursorh != prev_cursorh || this.cursorw != prev_cursorw))
 			this.setCursorButton();
 	}
 
@@ -137,6 +139,7 @@ function oScrollbar() {
 	}
 
 	this.setSize = function () {
+		var previousWidth = this.w;
 		this.buttonh = cScrollBar.width;
 		this.x = brw.x + brw.w;
 		this.y = brw.y - ppt.headerBarHeight * 0;
@@ -144,7 +147,7 @@ function oScrollbar() {
 		this.h = brw.h + ppt.headerBarHeight * 0;
 		this.areay = this.y + this.buttonh;
 		this.areah = this.h - (this.buttonh * 2);
-		this.setButtons();
+		if (previousWidth !== this.w || !this.upImage_normal || this.arrowFont !== g_font_fluent_20 || this.arrowColour !== g_colour_text) this.setButtons();
 	}
 
 	this.setScrollFromCursorPos = function () {

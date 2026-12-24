@@ -330,8 +330,9 @@ as the consolidated InfoStack child.
 
 1. Close foobar2000.
 2. Back up the current installation and layout.
-3. Extract the new full archive over the same root or profile.
-4. Allow files to overwrite.
+3. Merge **DarkOneJSP3** and **user-components-x64** from the full archive into
+   the active foobar2000 profile.
+4. Replace the supplied files, including the enhanced helpers and samples.
 5. Restart foobar2000 and review the console.
 
 ### Hotfix upgrade

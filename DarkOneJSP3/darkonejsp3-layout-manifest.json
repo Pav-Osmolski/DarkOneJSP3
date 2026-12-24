@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.4.1",
   "target": {
     "jscript_panel": "3.8.5",
     "jsplitter": "4.4.8",
@@ -43,7 +43,7 @@
       "title": "DOJSP3.PlaylistManager",
       "type": "JScript Panel 3",
       "source": "samples/Smooth Playlist Manager.txt",
-      "version": "0.5.10"
+      "version": "0.5.11"
     },
     {
       "number": 2,
@@ -108,28 +108,28 @@
       "title": "DOJSP3.Playlist",
       "type": "JScript Panel 3",
       "source": "samples/JS Playlist.txt",
-      "version": "0.6.9"
+      "version": "0.6.10"
     },
     {
       "number": 11,
       "title": "DOJSP3.ControlsLeft",
       "type": "JScript Panel 3",
       "source": "DarkOneJSP3/jscript/DarkOneJSP3 - Control Panel - Left.txt",
-      "version": "3.0.36-jsp3-3.8.5"
+      "version": "3.0.37-jsp3-3.8.5"
     },
     {
       "number": 12,
       "title": "DOJSP3.QuickSearch",
       "type": "JScript Panel 3",
       "source": "DarkOneJSP3/jscript/DarkOneJSP3 - Quick Search.txt",
-      "version": "0.1.25"
+      "version": "0.1.26"
     },
     {
       "number": 13,
       "title": "DOJSP3.Display",
       "type": "JScript Panel 3",
       "source": "DarkOneJSP3/jscript/DarkOneJSP3 - Display Panel.txt",
-      "version": "3.0.40-jsp3-3.8.5"
+      "version": "3.0.41-jsp3-3.8.5"
     },
     {
       "number": 14,
@@ -142,7 +142,7 @@
       "title": "DOJSP3.ControlsRight",
       "type": "JScript Panel 3",
       "source": "DarkOneJSP3/jscript/DarkOneJSP3 - Control Panel - Right.txt",
-      "version": "3.0.43-jsp3-3.8.5"
+      "version": "3.0.44-jsp3-3.8.5"
     }
   ],
   "credits": "DarkOneJSP3/docs/CREDITS.md",

@@ -33,6 +33,14 @@ function PlaylistScrollBar() {
 		if (!this.cursorWidth || !this.cursorHeight)
 			return;
 
+		if (this.cursorImage_normal && this.imageWidth === this.cursorWidth && this.imageHeight === this.cursorHeight && this.cursorColour === g_colour_text) {
+			if (typeof g_measuring_resize != "undefined" && g_measuring_resize) g_resize_stats.imageHits++;
+			return;
+		}
+		if (typeof g_measuring_resize != "undefined" && g_measuring_resize) g_resize_stats.imageBuilds++;
+		this.imageWidth = this.cursorWidth;
+		this.imageHeight = this.cursorHeight;
+		this.cursorColour = g_colour_text;
 		DarkOnePerformance.dispose(this.cursorImage_normal);
 		this.cursorImage_normal = utils.CreateImage(this.cursorWidth, this.cursorHeight);
 		var gb = this.cursorImage_normal.GetGraphics();
@@ -45,6 +53,14 @@ function PlaylistScrollBar() {
 	}
 
 	this.setButtons = function () {
+		if (this.upImage_normal && this.arrowWidth === this.w && this.arrowColour === g_colour_text && this.arrowFont === g_font_fluent_12) {
+			if (typeof g_measuring_resize != "undefined" && g_measuring_resize) g_resize_stats.imageHits++;
+			return;
+		}
+		if (typeof g_measuring_resize != "undefined" && g_measuring_resize) g_resize_stats.imageBuilds++;
+		this.arrowWidth = this.w;
+		this.arrowColour = g_colour_text;
+		this.arrowFont = g_font_fluent_12;
 		DarkOnePerformance.disposeUnique([this.upImage_normal, this.downImage_normal]);
 
 		// normal scroll_up Image
@@ -293,6 +309,14 @@ function ScrollBar(parent, x, y, w, h, total_items, item_height) {
 
 	this.setCursorButton = function () {
 		// normal cursor Image
+		if (this.cursorImage_normal && this.imageWidth === this.cursorWidth && this.imageHeight === this.cursorHeight && this.cursorColour === g_colour_text) {
+			if (typeof g_measuring_resize != "undefined" && g_measuring_resize) g_resize_stats.imageHits++;
+			return;
+		}
+		if (typeof g_measuring_resize != "undefined" && g_measuring_resize) g_resize_stats.imageBuilds++;
+		this.imageWidth = this.cursorWidth;
+		this.imageHeight = this.cursorHeight;
+		this.cursorColour = g_colour_text;
 		DarkOnePerformance.dispose(this.cursorImage_normal);
 		this.cursorImage_normal = utils.CreateImage(this.cursorWidth, this.cursorHeight);
 		var gb = this.cursorImage_normal.GetGraphics();
@@ -304,6 +328,14 @@ function ScrollBar(parent, x, y, w, h, total_items, item_height) {
 	}
 
 	this.setButtons = function () {
+		if (this.upImage_normal && this.arrowWidth === this.w && this.arrowColour === g_colour_text && this.arrowFont === g_font_fluent_12) {
+			if (typeof g_measuring_resize != "undefined" && g_measuring_resize) g_resize_stats.imageHits++;
+			return;
+		}
+		if (typeof g_measuring_resize != "undefined" && g_measuring_resize) g_resize_stats.imageBuilds++;
+		this.arrowWidth = this.w;
+		this.arrowColour = g_colour_text;
+		this.arrowFont = g_font_fluent_12;
 		DarkOnePerformance.disposeUnique([this.upImage_normal, this.downImage_normal]);
 
 		// normal scroll_up Image

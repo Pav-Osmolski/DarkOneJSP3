@@ -90,7 +90,7 @@ function on_mouse_rbtn_up(x, y) {
 function on_size() {
 	ww = window.Width;
 	wh = window.Height;
-	display_system.initPos();
+	display_system.initPos(display_system.w === ww);
 	darkOneRequestBottomAreaState();
 }
 

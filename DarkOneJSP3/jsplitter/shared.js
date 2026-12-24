@@ -140,6 +140,7 @@ var DOJSP3 = Object.freeze({
         var panel = window.GetPanel(caption);
         if (panel) {
             DOJSP3._panels[caption] = panel;
+            darkOneBoundsFor(panel).moveLabel = 'move ' + caption;
         } else if (!DOJSP3._missing[caption]) {
             // A missing structural child cannot appear without reloading this
             // splitter. Cache the miss as well as the diagnostic so layout and
@@ -153,7 +154,7 @@ var DOJSP3 = Object.freeze({
     },
 
     move: function (panel, x, y, width, height) {
-        if (!panel) return;
+        if (!panel) return false;
         x = Math.round(x);
         y = Math.round(y);
         width = Math.max(1, Math.round(width));
@@ -161,24 +162,32 @@ var DOJSP3 = Object.freeze({
         var last = darkOneBoundsFor(panel);
         if (last.x === x && last.y === y && last.w === width && last.h === height) {
             controllerCount('movesSkipped');
-            return;
+            return true;
         }
-        if (panel.Move(x, y, width, height, false) === false) return;
+        var rt = darkOneControllerRuntime;
+        var started = rt ? rt.mark() : 0;
+        try {
+            if (panel.Move(x, y, width, height, false) === false) return false;
+        } finally {
+            if (rt) rt.finish(last.moveLabel || 'move optional panel', started);
+        }
         last.x = x; last.y = y; last.w = width; last.h = height;
         controllerCount('moves');
+        return true;
     },
 
     show: function (panel, visible) {
-        if (!panel) return;
+        if (!panel) return false;
         var last = darkOneBoundsFor(panel);
         visible = Boolean(visible);
         if (last.visible === visible) {
             controllerCount('showsSkipped');
-            return;
+            return true;
         }
-        if (panel.Show(visible) === false) return;
+        if (panel.Show(visible) === false) return false;
         last.visible = visible;
         controllerCount('shows');
+        return true;
     },
 
     _panels: Object.create(null),
@@ -276,5 +285,5 @@ var darkOneControllerRuntime = typeof createDarkOneControllerRuntime === 'functi
         highResolutionTimers: function () {
             return utils.HighResolutionTimersEnabled;
         },
-        show: function (text, section) { darkOneOpenDiagnostics(text, section); }
+        show: function (text, section, token) { darkOneOpenDiagnostics(text, section, token); }
     }) : null;

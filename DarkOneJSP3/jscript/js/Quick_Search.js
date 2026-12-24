@@ -732,6 +732,7 @@ function DarkOneQuickSearch() {
         if (!font) font = JSON.stringify({ Name: 'Segoe UI', Size: 12, Weight: 400, Style: 0, Stretch: 5 });
         g_font_12 = font;
         this.baseFont = font;
+        this.fittedFontKey = null;
         this.baseFontSize = this.fontSizeFrom(font);
         this.size(this.w, this.h);
         // The parent JSplitter owns the child slot. Republish the desired line
@@ -865,6 +866,8 @@ function DarkOneQuickSearch() {
         // Reserve the same two pixels on each edge so font fitting and content
         // geometry remain unchanged regardless of the selected frame style.
         var maximumTextHeight = Math.max(8, this.h - 18);
+        var fitKey = size + '|' + maximumTextHeight + '|' + this.baseFont;
+        if (this.fittedFontKey === fitKey && this.font) return;
         var font = this.buildResponsiveFont(size);
         var measured = this.measureTextLineHeight(font);
         while (size > 8 && measured > maximumTextHeight) {
@@ -875,6 +878,7 @@ function DarkOneQuickSearch() {
         this.font = font;
         g_font_12 = font;
         this.textLineHeight = Math.max(8, measured);
+        this.fittedFontKey = fitKey;
     };
 
     this.layoutLinePixels = function () {

@@ -10,6 +10,8 @@ var requestControllerPaint = typeof darkOneRepaint === 'function'
 // for Theme Manager without changing or regenerating the exported FCL.
 //
 // Version history (newest first):
+// v0.9.1 coalesces secondary resize work.
+//
 // v0.9.0 lays out the active page and shares tab bounds with hit testing.
 //
 // v0.8.0 restricts painting to dirty regions and instruments controller callbacks.
@@ -536,6 +538,28 @@ function applyVisibility() {
 }
 
 var deferredInfoWidth = false;
+var infoResizeTimer = 0, infoResizePending = false, infoWidthTimer = 0;
+function scheduleInfoWidth() {
+    if (!startupReadiness.isReady()) {
+        refreshInfoWidth();
+        return;
+    }
+    if (infoWidthTimer) {
+        if (typeof controllerCount === 'function') controllerCount('widthsMerged');
+        return;
+    }
+    // Main-area notices may arrive before or after our own on_size. A real
+    // layout consumes the pending width and cancels this redundant pass.
+    infoWidthTimer = setTimeout(function () {
+        infoWidthTimer = 0;
+        if (typeof darkOneControllerRuntime !== "undefined" && darkOneControllerRuntime && darkOneControllerRuntime.hidden()) {
+            deferredInfoWidth = true;
+            return;
+        }
+        refreshInfoWidth();
+        if (typeof controllerCount === 'function') controllerCount('widthsFlushed');
+    }, 16);
+}
 function refreshInfoWidth() {
     var oldHeight = tabAreaHeight, oldFont = infoStackFontKey;
     layoutInfoStack();
@@ -547,6 +571,8 @@ function refreshInfoWidth() {
 function layoutInfoStack() {
     if (ww <= 0 || wh <= 0) return;
 
+    if (infoWidthTimer) clearTimeout(infoWidthTimer);
+    infoWidthTimer = 0;
     deferredInfoWidth = false;
     ensureActiveTab();
     rebuildFont();
@@ -730,8 +756,23 @@ function on_size(width, height) {
     ww = width;
     wh = height;
     layoutInfoStack();
-    requestInfoStackDividerState();
-    publishInfoStackMenuState();
+    // Bounds and hit targets stay synchronous. Only secondary state can wait.
+    if (!infoResizeTimer) {
+        requestInfoStackDividerState();
+        publishInfoStackMenuState();
+    } else {
+        clearTimeout(infoResizeTimer);
+        infoResizePending = true;
+        if (typeof controllerCount === 'function') controllerCount('menuUpdatesMerged');
+    }
+    infoResizeTimer = setTimeout(function () {
+        infoResizeTimer = 0;
+        if (!infoResizePending) return;
+        infoResizePending = false;
+        requestInfoStackDividerState();
+        publishInfoStackMenuState();
+        if (typeof controllerCount === 'function') controllerCount('menuUpdatesFlushed');
+    }, 80);
 }
 
 function on_paint(gr, x, y, width, height) {
@@ -1008,7 +1049,7 @@ function on_notify_data(name, data) {
             darkOneControllerRuntime.count('widthsDeferred');
             return;
         }
-        refreshInfoWidth();
+        scheduleInfoWidth();
         return;
     }
     if (name === DarkOneViewBridge.notification) {
@@ -1032,6 +1073,10 @@ function on_notify_data(name, data) {
 }
 
 function on_script_unload() {
+    if (infoWidthTimer) clearTimeout(infoWidthTimer);
+    if (infoResizeTimer) clearTimeout(infoResizeTimer);
+    infoResizeTimer = infoWidthTimer = 0;
+    infoResizePending = false;
     if (themeManagerResolveTimer) clearTimeout(themeManagerResolveTimer);
     themeManagerResolveTimer = 0;
 }

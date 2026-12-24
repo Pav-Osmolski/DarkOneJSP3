@@ -681,7 +681,7 @@ function oList(object_name) {
 		this.y = y;
 		this.w = w;
 		this.h = h;
-		this.totalRowVisible = Math.floor(this.h / cRow.playlist_h);
+		this.totalRowVisible = Math.max(0, Math.floor(this.h / cRow.playlist_h));
 		this.totalRowToLoad = this.totalRowVisible + 1;
 	}
 
@@ -927,6 +927,7 @@ function oList(object_name) {
 		}
 		var rowsToLoad = this.getViewportRowsToLoad(viewport_shift, startRow);
 
+		if (g_measuring_resize) g_resize_stats.rowPasses++;
 		var reusable = {};
 		if (this.allowItemReuse && !forceFocus) {
 			for (var oldIndex = 0; oldIndex < this.items.length; oldIndex++) {
@@ -949,6 +950,7 @@ function oList(object_name) {
 			var groupRowDelta = type == 1 ? this.s_groupheader_line_id : 0;
 			var key = this.itemKey(type, this.s_track_id, this.s_group_id, groupRowDelta);
 			var item = reusable[key];
+			if (g_measuring_resize) g_resize_stats[item ? "reused" : "created"]++;
 			if (item) {
 				delete reusable[key];
 				item.row_index = row_index;
@@ -1294,9 +1296,7 @@ function oList(object_name) {
 		case 0:
 			break;
 		case 1:
-			for (var i = 0; i < p.settings.pages.length; i++) {
-				p.settings.pages[i].reSet();
-			}
+			p.settings.setSize(0, 0, ww, wh);
 			p.settings.currentPageId = 0;
 			cSettings.visible = true;
 			full_repaint();

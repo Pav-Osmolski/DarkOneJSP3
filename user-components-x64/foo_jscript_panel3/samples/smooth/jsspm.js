@@ -418,10 +418,19 @@ function oBrowser() {
 	this.setSize = function () {
 		var oldRowHeight = this.layoutRowHeight || ppt.rowHeight;
 		var oldHeight = this.layoutHeight || this.h || 0;
-		var layoutAnchor = null;
+		var layoutAnchor = null, pinnedBottom = false;
+		var sameVerticalLayout = this.layoutHeight === wh - (ppt.showHeaderBar ? ppt.headerBarHeight : 0) &&
+			this.layoutRowHeight === ppt.rowHeight;
 
-		if (g_manager_scroll_restore_done && this.rows.length && oldHeight > 0) {
-			layoutAnchor = this.captureScrollState(scroll, oldRowHeight, oldHeight);
+		if (!sameVerticalLayout && g_manager_scroll_restore_done && this.rows.length && oldHeight > 0) {
+			if (this.layoutRowHeight === ppt.rowHeight) {
+				// A height-only change cannot reorder the list. Avoid a GUID
+				// lookup and a scan of the filtered rows on every drag step.
+				var oldMax = this.getMaxScroll(oldRowHeight, oldHeight, this.rows.length);
+				pinnedBottom = oldMax > 0 && Math.abs(scroll - oldMax) <= 1;
+			} else {
+				layoutAnchor = this.captureScrollState(scroll, oldRowHeight, oldHeight);
+			}
 		}
 
 		this.x = 0;
@@ -445,9 +454,16 @@ function oBrowser() {
 		}
 
 		this.scrollbar.setSize();
+		if (sameVerticalLayout) {
+			this.scrollbar.updateScrollbar();
+			return;
+		}
 
 		if (layoutAnchor) {
 			scroll = this.resolveScrollState(layoutAnchor);
+		} else if (g_manager_scroll_restore_done && this.rows.length && this.layoutRowHeight === ppt.rowHeight) {
+			var newMax = this.getMaxScroll(ppt.rowHeight, this.h, this.rows.length);
+			scroll = pinnedBottom ? newMax : Math.max(0, Math.min(scroll, newMax));
 		} else {
 			scroll = Math.round(scroll / ppt.rowHeight) * ppt.rowHeight;
 			scroll = check_scroll(scroll);
@@ -459,7 +475,7 @@ function oBrowser() {
 		this.layoutHeight = this.h;
 
 		this.scrollbar.updateScrollbar();
-		if (layoutAnchor) this.saveScrollPosition(true);
+		if (g_manager_scroll_restore_done && this.rows.length) this.queueSaveScrollPosition();
 	}
 
 	this.getlimits = function () {

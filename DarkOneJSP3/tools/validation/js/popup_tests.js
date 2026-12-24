@@ -366,7 +366,10 @@ suite("InfoStack button menu", function () {
         '\nreturn {on_size,on_notify_data,showInfoStackMenu,isTabStripVisible,setTabStripVisible,handle:handleInfoStackMenuAction,bridge:DarkOneViewBridge,getLayout:function(){return [tabY,tabAreaHeight,contentHeight];},getActive:function(){return activeIndex;},resetThemeForTest:function(){themeManagerPanel=null;themeManagerAnnounced=false;themeManagerResolveAttempt=0;},themeAvailableForTest:function(){return isTabAvailable(6);}};');
     const utilsMock = {InputBox(){return '0';},CreateFolder(){},IsFile(path){return path.indexOf('theme-manager-availability')>=0 && !!beaconRaw;},ReadTextFile(path){return path.indexOf('theme-manager-availability')>=0?beaconRaw:'';},WriteTextFile(path,data){if(path.indexOf('infostack-menu-state')>=0){stateWrites++;lastInfoStackState=String(data);}return true;}};
     const c = factory(windowMock,{ProfilePath:'',ShowPopupMessage(){missingThemeMessages++;}},function(){},{Font(name,size){return {Height:size+2};}},DOJSP3Mock,utilsMock,function(){return false;},
-        function(fn){deferredThemeResolvers.push(fn);return deferredThemeResolvers.length;},function(){});
+        function(fn,ms){
+            if (ms === 16 || ms === 80) return 100; // resize timers have their own suite
+            deferredThemeResolvers.push(fn);return deferredThemeResolvers.length;
+        },function(){});
     if (availabilityQueries !== 1 || themeLookups !== 0)
         throw new Error('Stock six-child InfoStack probed the absent optional Theme Manager');
     while (deferredThemeResolvers.length) deferredThemeResolvers.shift()();
@@ -501,7 +504,10 @@ suite("InfoStack button menu", function () {
     beaconRaw = JSON.stringify({version:'v1',issuedAt:Date.now(),title:'g'});
     deferredThemeResolvers.length = 0;
     const remembered = factory(windowMock,{ProfilePath:'',ShowPopupMessage(){missingThemeMessages++;}},function(){},{Font(name,size){return {Height:size+2};}},DOJSP3Mock,utilsMock,function(){return false;},
-        function(fn){deferredThemeResolvers.push(fn);return deferredThemeResolvers.length;},function(){});
+        function(fn,ms){
+            if (ms === 16 || ms === 80) return 100; // resize timers have their own suite
+            deferredThemeResolvers.push(fn);return deferredThemeResolvers.length;
+        },function(){});
     remembered.on_size(600,300);
     if (properties.get('DarkOneJSP3.InfoStack.ActivePanel') !== 6 || remembered.getActive() !== 0)
         throw new Error('Initial InfoStack layout destroyed or failed to defer its remembered Theme selection');

@@ -151,11 +151,11 @@ function createDarkOneControllerRuntime(host, services) {
             return handler;
         },
         snapshot: snapshot,
-        showReport: function (section) {
+        showReport: function (section, token) {
             if (closed) return;
             reports = [snapshot()]; requestId = identity + ':' + now();
             try { host.NotifyOthers(query, requestId); } catch (e) {}
-            var output = {package:'DarkOneJSP3 v1.4.0',scope:'JSplitter controllers only; session callback timings, not total application latency',panels:reports};
+            var output = {package:'DarkOneJSP3 v1.4.1',scope:'Session callback timings include nested child moves. Application latency is outside this measurement.',panels:reports};
             try { output.system = services.systemInfo(); } catch (e) { output.system = 'Unavailable'; }
             try { output.highResolutionTimers = services.highResolutionTimers(); } catch (e) { output.highResolutionTimers = 'Unavailable'; }
             reports = null;
@@ -163,7 +163,7 @@ function createDarkOneControllerRuntime(host, services) {
                 try { output.health = services.health(); }
                 catch (e) { output.health = ['Check failed: ' + e.message]; }
             }
-            services.show(JSON.stringify(output, formatValue, 2), section);
+            services.show(JSON.stringify(output, formatValue, 2), section, token);
         },
         close: function () {
             closed = true; handler = null; reports = null;
